@@ -1,0 +1,18 @@
+{
+  "C": {
+    "Brasil-Marrocos": { "casa": 1, "fora": 1 },
+    "Haiti-Escócia": { "casa": 0, "fora": 1 },
+    "Brasil-Haiti": { "casa": null, "fora": null },
+    "Marrocos-Escócia": { "casa": null, "fora": null },
+    "Brasil-Escócia": { "casa": null, "fora": null },
+    "Marrocos-Haiti": { "casa": null, "fora": null }
+  },
+  "I": {
+    "França-Senegal": { "casa": 3, "fora": 1 },
+    "Noruega-Iraque": { "casa": 4, "fora": 1 },
+    "França-Noruega": { "casa": null, "fora": null },
+    "Senegal-Iraque": { "casa": null, "fora": null },
+    "França-Iraque": { "casa": null, "fora": null },
+    "Senegal-Noruega": { "casa": null, "fora": null }
+  }
+}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Bol&#227;o Copa 2026</title>
+   <link rel="stylesheet" href="style.css">
+</head>
+<body>
+   <header class="header">
+      <div class="header-inner">
+         <h1 class="header-title">Bol&#227;o Copa 2026</h1>
+         <div class="header-meta">
+            <span class="header-rule">Placar exato = 3 pts | Vencedor = 1 pt</span>
+            <span class="header-prize">Pr&#234;mio: <strong>R$ 180,00</strong></span>
+            <span class="header-count">12 participantes</span>
+         </div>
+      </div>
+   </header>
+
+   <main class="main">
+      <nav class="tabs" role="tablist">
+         <button class="tab active" data-tab="C" role="tab" aria-selected="true">Grupo C</button>
+         <button class="tab" data-tab="I" role="tab" aria-selected="false">Grupo I</button>
+         <button class="tab" data-tab="ranking" role="tab" aria-selected="false">Classifica&#231;&#227;o</button>
+      </nav>
+
+      <section id="panel-C" class="panel active" role="tabpanel"></section>
+      <section id="panel-I" class="panel" role="tabpanel"></section>
+      <section id="panel-ranking" class="panel" role="tabpanel"></section>
+   </main>
+
+   <script src="data.js"></script>
+   <script src="script.js"></script>
+</body>
+</html>

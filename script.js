@@ -1,0 +1,240 @@
+const estadoAbertura = {};
+
+const bandeiraMap = {};
+Object.values(grupos).forEach((grupo) => {
+  grupo.times.forEach((t) => {
+    bandeiraMap[t.nome] = t.bandeira;
+  });
+});
+
+function jogoKey(grupoId, index) {
+  return `${grupoId}-${index}`;
+}
+
+function jogoResultadoKey(jogo) {
+  return `${jogo.timeCasa}-${jogo.timeFora}`;
+}
+
+function placarPreenchido(placar) {
+  return (
+    placar &&
+    typeof placar.casa === "number" &&
+    typeof placar.fora === "number" &&
+    !Number.isNaN(placar.casa) &&
+    !Number.isNaN(placar.fora)
+  );
+}
+
+async function carregarResultados() {
+  const res = await fetch(`resultados.json?t=${Date.now()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+function aplicarResultados(resultados) {
+  Object.keys(grupos).forEach((grupoId) => {
+    grupos[grupoId].jogos.forEach((jogo) => {
+      const key = jogoResultadoKey(jogo);
+      const r = resultados[grupoId]?.[key];
+      if (r && placarPreenchido(r)) {
+        jogo.placarReal = { casa: r.casa, fora: r.fora };
+      } else {
+        jogo.placarReal = null;
+      }
+    });
+  });
+}
+
+function resultado(casa, fora) {
+  if (casa > fora) return "casa";
+  if (casa < fora) return "fora";
+  return "empate";
+}
+
+function calcularPontos(palpite, placarReal) {
+  if (!placarPreenchido(placarReal) || !palpite) return null;
+  if (palpite.casa === placarReal.casa && palpite.fora === placarReal.fora) return 3;
+  if (resultado(palpite.casa, palpite.fora) === resultado(placarReal.casa, placarReal.fora)) return 1;
+  return 0;
+}
+
+function calcularRanking() {
+  const totais = {};
+  participantes.forEach((p) => {
+    totais[p] = 0;
+  });
+
+  Object.keys(grupos).forEach((grupoId) => {
+    grupos[grupoId].jogos.forEach((jogo) => {
+      if (!placarPreenchido(jogo.placarReal)) return;
+      participantes.forEach((p) => {
+        const pts = calcularPontos(jogo.palpites[p], jogo.placarReal);
+        if (pts !== null) totais[p] += pts;
+      });
+    });
+  });
+
+  return participantes
+    .map((nome) => ({ nome, pontos: totais[nome] }))
+    .sort((a, b) => b.pontos - a.pontos);
+}
+
+function flagImg(nome) {
+  const code = bandeiraMap[nome] || "un";
+  return `<img class="flag" src="https://flagcdn.com/${code}.svg" alt="${nome}" loading="lazy">`;
+}
+
+function renderTime(nome) {
+  return `<span class="time-info">${flagImg(nome)}<span>${nome}</span></span>`;
+}
+
+function jogoAberto(key, temResultado) {
+  if (estadoAbertura[key] !== undefined) return estadoAbertura[key];
+  return !temResultado;
+}
+
+function renderPlacar(jogo) {
+  if (placarPreenchido(jogo.placarReal)) {
+    return `
+      <div class="placar-display placar-display--ok">
+        <span class="placar-label">Placar:</span>
+        <strong>${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora}</strong>
+      </div>`;
+  }
+  return `<div class="placar-display placar-display--pendente">\uD83D\uDD1C A definir</div>`;
+}
+
+function renderGrupo(grupoId) {
+  const grupo = grupos[grupoId];
+  const panel = document.getElementById(`panel-${grupoId}`);
+
+  panel.innerHTML = `<div class="jogos-grid">${grupo.jogos
+    .map((jogo, i) => {
+      const key = jogoKey(grupoId, i);
+      const temResultado = placarPreenchido(jogo.placarReal);
+      const aberto = jogoAberto(key, temResultado);
+      const statusLabel = temResultado ? "Finalizado" : "Pendente";
+      const statusClass = temResultado ? "jogo-status--finalizado" : "jogo-status--pendente";
+
+      const linhas = participantes
+        .map((p) => {
+          const palpite = jogo.palpites[p];
+          const pts = temResultado ? calcularPontos(palpite, jogo.placarReal) : null;
+          let cls = "";
+          if (pts === 3) cls = ' class="hit-exact"';
+          else if (pts === 1) cls = ' class="hit-result"';
+
+          const palpiteStr = palpite
+            ? `${palpite.casa} \u00D7 ${palpite.fora}`
+            : '<span class="palpite-vazio">\u2014</span>';
+
+          return `<tr${cls}><td>${p}</td><td>${palpiteStr}</td><td>${pts !== null ? `+${pts}` : "\u2014"}</td></tr>`;
+        })
+        .join("");
+
+      return `
+        <details class="jogo-card ${temResultado ? "jogo-card--finalizado" : "jogo-card--pendente"}" data-key="${key}"${aberto ? " open" : ""}>
+          <summary class="jogo-summary">
+            <span class="jogo-chevron" aria-hidden="true">\u25B6</span>
+            <div class="jogo-summary-main">
+              <div class="jogo-times">
+                ${renderTime(jogo.timeCasa)}
+                <span class="jogo-vs">\u00D7</span>
+                ${renderTime(jogo.timeFora)}
+              </div>
+              <span class="jogo-status ${statusClass}">${statusLabel}</span>
+            </div>
+            ${renderPlacar(jogo)}
+          </summary>
+          <div class="jogo-body">
+            <div class="palpites-table-wrap">
+              <table class="palpites-table">
+                <thead>
+                  <tr><th>Participante</th><th>Palpite</th><th>Pts</th></tr>
+                </thead>
+                <tbody>${linhas}</tbody>
+              </table>
+            </div>
+          </div>
+        </details>`;
+    })
+    .join("")}</div>`;
+
+  panel.querySelectorAll(".jogo-card").forEach((card) => {
+    card.addEventListener("toggle", () => {
+      estadoAbertura[card.dataset.key] = card.open;
+    });
+  });
+}
+
+function renderRanking() {
+  const panel = document.getElementById("panel-ranking");
+  const ranking = calcularRanking();
+
+  const linhas = ranking
+    .map((item, i) => {
+      const isLeader = i === 0 && item.pontos > 0;
+      const trophy = isLeader ? '<span class="trophy">\uD83C\uDFC6</span>' : "";
+      return `
+        <tr${isLeader ? ' class="leader"' : ""}>
+          <td><span class="posicao">${i + 1}\u00BA</span>${trophy}${item.nome}</td>
+          <td>${item.pontos}</td>
+        </tr>`;
+    })
+    .join("");
+
+  panel.innerHTML = `
+    <div class="ranking-card">
+      <table class="ranking-table">
+        <thead>
+          <tr><th>Participante</th><th>Pontos</th></tr>
+        </thead>
+        <tbody>${linhas}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderErro(msg) {
+  document.querySelectorAll(".panel").forEach((p) => {
+    if (p.id !== "panel-ranking") {
+      p.innerHTML = `<p class="erro-carregamento">${msg}</p>`;
+    }
+  });
+}
+
+function initTabs() {
+  const tabs = document.querySelectorAll(".tab");
+  const panels = document.querySelectorAll(".panel");
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.tab;
+
+      tabs.forEach((t) => {
+        t.classList.toggle("active", t === tab);
+        t.setAttribute("aria-selected", t === tab ? "true" : "false");
+      });
+
+      panels.forEach((p) => {
+        p.classList.toggle("active", p.id === `panel-${target}`);
+      });
+    });
+  });
+}
+
+async function init() {
+  initTabs();
+
+  try {
+    const resultados = await carregarResultados();
+    aplicarResultados(resultados);
+    renderGrupo("C");
+    renderGrupo("I");
+    renderRanking();
+  } catch (err) {
+    console.error(err);
+    renderErro("N\u00E3o foi poss\u00EDvel carregar resultados.json. Use um servidor local (npx serve .) ou acesse pelo deploy na Vercel.");
+  }
+}
+
+init();
