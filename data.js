@@ -32,6 +32,8 @@ const grupos = {
       {
         timeCasa: "Brasil",
         timeFora: "Marrocos",
+        data: "2026-06-13",
+        horario: "19h",
         palpites: palpites(
           [2, 1, 1, 1, 2, 1, 2, 2, 2, 2, 2, 1],
           [1, 1, 1, 0, 1, 2, 1, 1, 1, 0, 1, 0]
@@ -40,6 +42,8 @@ const grupos = {
       {
         timeCasa: "Brasil",
         timeFora: "Haiti",
+        data: "2026-06-19",
+        horario: "21h30",
         palpites: palpites(
           [4, 3, 3, 2, 5, 2, 3, 3, 3, 3, 3, 2],
           [0, 0, 1, 0, 2, 1, 1, 0, 0, 0, 0, 0]
@@ -48,6 +52,8 @@ const grupos = {
       {
         timeCasa: "Brasil",
         timeFora: "Esc\u00F3cia",
+        data: "2026-06-24",
+        horario: "19h",
         palpites: palpites(
           [2, 2, 2, 3, 2, 3, 2, 1, 2, 2, 2, 2],
           [0, 0, 1, 1, 2, 1, 0, 0, 0, 0, 1, 0]
@@ -56,6 +62,8 @@ const grupos = {
       {
         timeCasa: "Marrocos",
         timeFora: "Haiti",
+        data: "2026-06-24",
+        horario: "19h",
         palpites: palpites(
           [3, 2, 3, 4, 3, 2, 4, 0, 2, 1, 2, 3],
           [1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0]
@@ -64,6 +72,8 @@ const grupos = {
       {
         timeCasa: "Marrocos",
         timeFora: "Esc\u00F3cia",
+        data: "2026-06-19",
+        horario: "19h",
         palpites: palpites(
           [1, 2, 2, 2, 2, 3, 2, 2, 1, 2, 1, 2],
           [0, 1, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0]
@@ -72,6 +82,8 @@ const grupos = {
       {
         timeCasa: "Haiti",
         timeFora: "Esc\u00F3cia",
+        data: "2026-06-13",
+        horario: "22h",
         palpites: palpites(
           [0, 0, 1, 1, 0, 0, 2, 0, 0, 0, 1, 1],
           [2, 2, 2, 3, 3, 2, 1, 1, 1, 0, 1, 1]
@@ -90,6 +102,8 @@ const grupos = {
       {
         timeCasa: "Fran\u00E7a",
         timeFora: "Senegal",
+        data: "2026-06-16",
+        horario: "16h",
         palpites: palpites(
           [2, 2, 1, 2, 3, 3, 2, 2, 3, 2, 2, 1],
           [1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0]
@@ -98,6 +112,8 @@ const grupos = {
       {
         timeCasa: "Fran\u00E7a",
         timeFora: "Noruega",
+        data: "2026-06-26",
+        horario: "16h",
         palpites: palpites(
           [1, 2, 2, 1, 1, 2, 2, 2, 2, 0, 2, 2],
           [0, 1, 2, 0, 1, 1, 1, 1, 1, 1, 1, 1]
@@ -106,6 +122,8 @@ const grupos = {
       {
         timeCasa: "Fran\u00E7a",
         timeFora: "Iraque",
+        data: "2026-06-22",
+        horario: "18h",
         palpites: palpites(
           [2, 3, 4, 0, 5, 4, 3, 3, 4, 2, 3, 2],
           [0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0]
@@ -114,6 +132,8 @@ const grupos = {
       {
         timeCasa: "Senegal",
         timeFora: "Noruega",
+        data: "2026-06-22",
+        horario: "21h",
         palpites: palpites(
           [0, 1, 1, 1, 1, 1, 2, 1, 0, 0, 1, 0],
           [1, 1, 2, 2, 1, 2, 2, 1, 1, 1, 1, 1]
@@ -122,6 +142,8 @@ const grupos = {
       {
         timeCasa: "Senegal",
         timeFora: "Iraque",
+        data: "2026-06-26",
+        horario: "16h",
         palpites: palpites(
           [2, 2, 3, 3, 2, 2, 1, 2, 2, 0, 2, 1],
           [1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0]
@@ -130,6 +152,8 @@ const grupos = {
       {
         timeCasa: "Noruega",
         timeFora: "Iraque",
+        data: "2026-06-16",
+        horario: "19h",
         palpites: palpites(
           [3, 2, 3, 1, 2, 2, 3, 2, 2, 1, 1, 2],
           [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0]

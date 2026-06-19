@@ -104,6 +104,24 @@ function renderPlacar(jogo) {
   return `<div class="placar-display placar-display--pendente">\uD83D\uDD1C A definir</div>`;
 }
 
+function formatarAgendaJogo(jogo) {
+  if (!jogo.data || !jogo.horario) return "";
+
+  const [ano, mes, dia] = jogo.data.split("-").map(Number);
+  const agora = new Date();
+  const hoje =
+    ano === agora.getFullYear() &&
+    mes === agora.getMonth() + 1 &&
+    dia === agora.getDate();
+
+  if (hoje) {
+    return `<span class="jogo-agenda jogo-agenda--hoje">HOJE \u00B7 ${jogo.horario}</span>`;
+  }
+
+  const meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  return `<span class="jogo-agenda">${dia} ${meses[mes - 1]} \u00B7 ${jogo.horario}</span>`;
+}
+
 function renderGrupo(grupoId) {
   const grupo = grupos[grupoId];
   const panel = document.getElementById(`panel-${grupoId}`);
@@ -137,10 +155,13 @@ function renderGrupo(grupoId) {
           <summary class="jogo-summary">
             <span class="jogo-chevron" aria-hidden="true">\u25B6</span>
             <div class="jogo-summary-main">
-              <div class="jogo-times">
-                ${renderTime(jogo.timeCasa)}
-                <span class="jogo-vs">\u00D7</span>
-                ${renderTime(jogo.timeFora)}
+              <div class="jogo-match">
+                <div class="jogo-times">
+                  ${renderTime(jogo.timeCasa)}
+                  <span class="jogo-vs">\u00D7</span>
+                  ${renderTime(jogo.timeFora)}
+                </div>
+                ${formatarAgendaJogo(jogo)}
               </div>
               <span class="jogo-status ${statusClass}">${statusLabel}</span>
             </div>
