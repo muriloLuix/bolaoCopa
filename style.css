@@ -117,7 +117,7 @@ body {
   margin-bottom: 14px;
   padding: 12px 14px;
   background: #fff;
-  border: 2px dashed #c5e0cc;
+  border: 1px solid var(--border);
   border-radius: 10px;
   text-align: center;
 }
@@ -132,21 +132,20 @@ body {
   padding: 8px 20px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--green), var(--green-dark));
+  background: var(--green);
   color: #fff;
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(26, 122, 58, 0.35);
-  transition: transform 0.1s, box-shadow 0.1s;
+  box-shadow: none;
+  transition: background 0.15s;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
 }
 
 .prank-btn:hover {
-  transform: scale(1.05);
-  box-shadow: 0 4px 14px rgba(26, 122, 58, 0.45);
+  background: var(--green-dark);
 }
 
 /* Panels */
@@ -418,30 +417,16 @@ body {
 }
 
 .ranking-table tr.leader {
-  background: linear-gradient(
-    90deg,
-    #fff9e0 0%,
-    #fffbe6 25%,
-    #fff 50%,
-    #fffbe6 75%,
-    #fff9e0 100%
-  );
-  background-size: 200% 100%;
-  animation: leader-shimmer 3s ease-in-out infinite;
-  position: relative;
+  background: #fff;
+  box-shadow: inset 3px 0 0 var(--gold);
 }
 
 .ranking-table tr.leader td {
-  border-bottom-color: #f0d878;
+  border-bottom-color: var(--border);
 }
 
 .ranking-table tr.leader td:first-child {
-  font-weight: 700;
-}
-
-@keyframes leader-shimmer {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+  font-weight: 600;
 }
 
 .trophy {
@@ -450,93 +435,42 @@ body {
 }
 
 .leader-trophy {
-  animation: trophy-bounce 1.8s ease-in-out infinite;
-  filter: drop-shadow(0 1px 2px rgba(212, 160, 23, 0.5));
-}
-
-@keyframes trophy-bounce {
-  0%, 100% { transform: translateY(0) rotate(-8deg) scale(1); }
-  25% { transform: translateY(-4px) rotate(8deg) scale(1.15); }
-  50% { transform: translateY(0) rotate(-4deg) scale(1.05); }
-  75% { transform: translateY(-2px) rotate(6deg) scale(1.1); }
+  filter: none;
 }
 
 .leader-pos {
   color: var(--gold);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .leader-nome {
   display: inline-block;
-  animation: leader-nome-pulse 2s ease-in-out infinite;
-}
-
-@keyframes leader-nome-pulse {
-  0%, 100% { color: var(--text); transform: scale(1); }
-  50% { color: var(--green-dark); transform: scale(1.03); }
 }
 
 .leader-badge {
   display: inline-block;
-  margin-left: 8px;
-  padding: 2px 8px;
-  font-size: 0.65rem;
-  font-weight: 800;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 0.6rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #7a5c00;
-  background: linear-gradient(135deg, #ffe566, #ffd700);
-  border-radius: 999px;
+  letter-spacing: 0.05em;
+  color: #8a6914;
+  background: rgba(246, 224, 94, 0.25);
+  border-radius: 4px;
   vertical-align: middle;
-  animation: badge-wiggle 2.5s ease-in-out infinite;
-  box-shadow: 0 1px 4px rgba(212, 160, 23, 0.35);
-}
-
-@keyframes badge-wiggle {
-  0%, 100% { transform: rotate(-2deg); }
-  50% { transform: rotate(2deg) scale(1.05); }
 }
 
 .leader-pontos {
   display: inline-block;
-  font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--green-dark);
-  animation: pontos-glow 1.8s ease-in-out infinite;
-}
-
-@keyframes pontos-glow {
-  0%, 100% {
-    transform: scale(1);
-    text-shadow: 0 0 0 transparent;
-  }
-  50% {
-    transform: scale(1.12);
-    text-shadow: 0 0 8px rgba(26, 122, 58, 0.35);
-  }
 }
 
 /* Top 3 — alegres */
-.ranking-table tr.rank-happy:not(.leader) {
-  background: linear-gradient(90deg, #e8f8ec 0%, #fffde7 100%);
-}
-
-.ranking-table tr.rank-happy:not(.leader) td {
-  border-bottom-color: #c8e6c9;
-}
-
 .mood-emoji {
   margin-right: 4px;
   display: inline-block;
-}
-
-.mood-emoji--happy {
-  animation: happy-bounce 1.2s ease-in-out infinite;
-}
-
-@keyframes happy-bounce {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-3px) scale(1.2); }
 }
 
 .rank-nome--happy {
@@ -546,115 +480,60 @@ body {
 
 .rank-pontos--happy {
   color: var(--green);
-  font-weight: 700;
-  animation: happy-pontos 1.5s ease-in-out infinite;
+  font-weight: 600;
 }
 
-@keyframes happy-pontos {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.08); }
-}
-
-/* Meio — sérios */
-.ranking-table tr.rank-serious {
-  background: #f0f2f1;
-}
-
-.ranking-table tr.rank-serious td {
-  border-bottom-color: #dde5e0;
-  color: #3d4a42;
-}
-
-.mood-emoji--serious {
-  opacity: 0.85;
-}
-
+/* Meio — neutro */
 .rank-nome--serious {
   font-weight: 500;
-  color: #4a574f;
+  color: var(--text);
 }
 
 .rank-pontos--serious {
-  color: #5c6b62;
+  color: var(--text-muted);
   font-weight: 600;
 }
 
-/* Últimos 4 — tristes (layout preservado) */
-.ranking-table tr.rank-sad td {
-  background-color: #e8eef4;
-  border-bottom-color: #c5d0dc;
-  color: #4a5568;
-}
-
-.ranking-table tr.rank-sad--worst td {
-  background-color: #edf2f7;
-  box-shadow: inset 4px 0 0 #a0aec0;
-}
-
-.mood-emoji--sad {
-  animation: sob-wiggle 1.5s ease-in-out infinite;
-}
-
-@keyframes sob-wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-8deg); }
-  75% { transform: rotate(8deg); }
+/* Últimos 4 — tristes */
+.ranking-table tr.rank-sad--worst {
+  box-shadow: inset 3px 0 0 #e53e3e;
 }
 
 .rank-nome--sad {
-  font-weight: 600;
+  font-weight: 500;
   color: #4a5568;
 }
 
 .rank-nome--lanterna {
   color: #c53030;
+  font-weight: 600;
 }
 
-.sad-tag {
+.rank-tag {
   display: inline-block;
-  margin-left: 8px;
-  padding: 2px 7px;
-  font-size: 0.65rem;
-  font-weight: 700;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 0.6rem;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #5a6a7a;
-  background: rgba(255, 255, 255, 0.75);
-  border: 1px solid #c5d0dc;
-  border-radius: 999px;
+  border-radius: 4px;
   vertical-align: middle;
 }
 
-.sad-tag--worst {
-  color: #9b2c2c;
-  border-color: #fc8181;
-  background: #fff5f5;
+.rank-tag--lanterna {
+  color: #c53030;
+  background: rgba(254, 215, 215, 0.4);
 }
 
 .rank-pontos--sad {
   color: #718096;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .ranking-table tr.rank-sad--worst .rank-pontos--sad {
   color: #c53030;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ranking-table tr.leader,
-  .leader-trophy,
-  .leader-nome,
-  .leader-badge,
-  .leader-pontos,
-  .mood-emoji--happy,
-  .mood-emoji--sad,
-  .rank-pontos--happy {
-    animation: none;
-  }
-
-  .leader-trophy {
-    transform: none;
-  }
+  font-weight: 700;
 }
 
 .posicao {

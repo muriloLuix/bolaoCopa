@@ -177,7 +177,7 @@ function rankMoodEmoji(index, total, isLeader) {
   if (isLeader) return "";
   if (index < 3) return '<span class="mood-emoji mood-emoji--happy" aria-hidden="true">\uD83D\uDE04</span>';
   if (index >= total - 4) return '<span class="mood-emoji mood-emoji--sad" aria-hidden="true">\uD83D\uDE2D</span>';
-  return '<span class="mood-emoji mood-emoji--serious" aria-hidden="true">\uD83D\uDE10</span>';
+  return "";
 }
 
 function rankNomeHtml(item, index, total, isLeader) {
@@ -185,11 +185,11 @@ function rankNomeHtml(item, index, total, isLeader) {
     return `<span class="leader-nome">${item.nome}</span><span class="leader-badge">l\u00EDder</span>`;
   }
   if (index >= total - 4) {
-    const tag = index === total - 1
-      ? '<span class="sad-tag sad-tag--worst">lanterna \uD83D\uDCA1</span>'
-      : '<span class="sad-tag">snif snif \uD83D\uDCA7</span>';
+    const lanterna = index === total - 1
+      ? '<span class="rank-tag rank-tag--lanterna">lanterna</span>'
+      : "";
     const worst = index === total - 1 ? " rank-nome--lanterna" : "";
-    return `<span class="rank-nome rank-nome--sad${worst}">${item.nome}</span>${tag}`;
+    return `<span class="rank-nome rank-nome--sad${worst}">${item.nome}</span>${lanterna}`;
   }
   if (index < 3) {
     return `<span class="rank-nome rank-nome--happy">${item.nome}</span>`;
@@ -226,7 +226,7 @@ function renderRanking() {
             : `<span class="rank-pontos rank-pontos--serious">${item.pontos}</span>`;
 
       return `
-        <tr class="${rowClass}">
+        <tr class="${rowClass}" data-rank="${i}">
           <td><span class="posicao${isLeader ? " leader-pos" : ""}">${i + 1}\u00BA</span>${emoji}${trophy}${nome}</td>
           <td>${pontos}</td>
         </tr>`;
@@ -242,6 +242,8 @@ function renderRanking() {
         <tbody>${linhas}</tbody>
       </table>
     </div>`;
+
+  initRankingAnimations();
 }
 
 function renderErro(msg) {
@@ -268,6 +270,59 @@ function initTabs() {
       panels.forEach((p) => {
         p.classList.toggle("active", p.id === `panel-${target}`);
       });
+
+      const prankBox = document.getElementById("prank-box");
+      if (prankBox) prankBox.hidden = target === "ranking";
+
+      if (target === "ranking") {
+        initRankingAnimations();
+      }
+    });
+  });
+}
+
+function motionOk() {
+  return typeof anime !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function loopAnime(params) {
+  return anime({ ...params, loop: true, direction: "alternate" });
+}
+
+function initRankingAnimations() {
+  if (!motionOk()) return;
+
+  const panel = document.getElementById("panel-ranking");
+  if (!panel) return;
+
+  anime.remove(panel.querySelectorAll(".ranking-table tbody tr, .leader-trophy, .mood-emoji--sad"));
+
+  const rows = panel.querySelectorAll(".ranking-table tbody tr");
+  anime({
+    targets: rows,
+    opacity: [0, 1],
+    translateY: [4, 0],
+    delay: anime.stagger(35),
+    duration: 360,
+    easing: "easeOutQuad"
+  });
+
+  const trophy = panel.querySelector(".leader-trophy");
+  if (trophy) {
+    loopAnime({
+      targets: trophy,
+      translateY: [0, -3],
+      duration: 1400,
+      easing: "easeInOutSine"
+    });
+  }
+
+  panel.querySelectorAll(".mood-emoji--sad").forEach((el) => {
+    loopAnime({
+      targets: el,
+      translateY: [0, 2],
+      duration: 1500,
+      easing: "easeInOutSine"
     });
   });
 }
@@ -303,7 +358,7 @@ function initPrankButton() {
     return Math.min(Math.max(val, min), max);
   }
 
-  function teleport() {
+  function randomPos() {
     const w = btn.offsetWidth || 100;
     const h = btn.offsetHeight || 40;
     const header = document.querySelector(".header");
@@ -311,14 +366,38 @@ function initPrankButton() {
     const minY = headerH + MARGIN;
     const maxX = window.innerWidth - w - MARGIN;
     const maxY = window.innerHeight - h - MARGIN;
+    return {
+      x: clamp(MARGIN + Math.random() * Math.max(0, maxX - MARGIN), MARGIN, maxX),
+      y: clamp(minY + Math.random() * Math.max(0, maxY - minY), minY, maxY)
+    };
+  }
 
-    const x = clamp(MARGIN + Math.random() * Math.max(0, maxX - MARGIN), MARGIN, maxX);
-    const y = clamp(minY + Math.random() * Math.max(0, maxY - minY), minY, maxY);
+  function teleport() {
+    const rect = btn.getBoundingClientRect();
+    const { x, y } = randomPos();
 
-    btn.style.position = "fixed";
-    btn.style.left = `${x}px`;
-    btn.style.top = `${y}px`;
-    btn.style.zIndex = "200";
+    if (btn.style.position !== "fixed") {
+      btn.style.position = "fixed";
+      btn.style.left = `${rect.left}px`;
+      btn.style.top = `${rect.top}px`;
+      btn.style.zIndex = "200";
+    }
+
+    if (motionOk()) {
+      anime.remove(btn);
+      anime({
+        targets: btn,
+        left: x,
+        top: y,
+        scale: [1, 0.75, 1.15],
+        rotate: anime.random(-25, 25),
+        duration: 380,
+        easing: "easeOutElastic(1, .55)"
+      });
+    } else {
+      btn.style.left = `${x}px`;
+      btn.style.top = `${y}px`;
+    }
   }
 
   function distancia(mouseX, mouseY) {
