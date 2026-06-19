@@ -167,23 +167,67 @@ function renderGrupo(grupoId) {
   });
 }
 
+function rankMood(index, total) {
+  if (index < 3) return "rank-happy";
+  if (index >= total - 4) return "rank-sad";
+  return "rank-serious";
+}
+
+function rankMoodEmoji(index, total, isLeader) {
+  if (isLeader) return "";
+  if (index < 3) return '<span class="mood-emoji mood-emoji--happy" aria-hidden="true">\uD83D\uDE04</span>';
+  if (index >= total - 4) return '<span class="mood-emoji mood-emoji--sad" aria-hidden="true">\uD83D\uDE2D</span>';
+  return '<span class="mood-emoji mood-emoji--serious" aria-hidden="true">\uD83D\uDE10</span>';
+}
+
+function rankNomeHtml(item, index, total, isLeader) {
+  if (isLeader) {
+    return `<span class="leader-nome">${item.nome}</span><span class="leader-badge">l\u00EDder</span>`;
+  }
+  if (index >= total - 4) {
+    const tag = index === total - 1
+      ? '<span class="sad-tag sad-tag--worst">lanterna \uD83D\uDCA1</span>'
+      : '<span class="sad-tag">snif snif \uD83D\uDCA7</span>';
+    const worst = index === total - 1 ? " rank-nome--lanterna" : "";
+    return `<span class="rank-nome rank-nome--sad${worst}">${item.nome}</span>${tag}`;
+  }
+  if (index < 3) {
+    return `<span class="rank-nome rank-nome--happy">${item.nome}</span>`;
+  }
+  return `<span class="rank-nome rank-nome--serious">${item.nome}</span>`;
+}
+
 function renderRanking() {
   const panel = document.getElementById("panel-ranking");
   const ranking = calcularRanking();
+  const total = ranking.length;
 
   const linhas = ranking
     .map((item, i) => {
       const isLeader = i === 0 && item.pontos > 0;
+      const mood = rankMood(i, total);
+      const isWorst = i === total - 1;
+      const rowClass = [
+        isLeader ? "leader" : "",
+        mood,
+        isWorst ? "rank-sad--worst" : ""
+      ].filter(Boolean).join(" ");
+
       const trophy = isLeader ? '<span class="trophy leader-trophy" aria-hidden="true">\uD83C\uDFC6</span>' : "";
-      const nome = isLeader
-        ? `<span class="leader-nome">${item.nome}</span><span class="leader-badge">l\u00EDder</span>`
-        : item.nome;
+      const emoji = rankMoodEmoji(i, total, isLeader);
+      const nome = rankNomeHtml(item, i, total, isLeader);
+
       const pontos = isLeader
         ? `<span class="leader-pontos">${item.pontos}</span>`
-        : String(item.pontos);
+        : i >= total - 4
+          ? `<span class="rank-pontos rank-pontos--sad">${item.pontos}</span>`
+          : i < 3
+            ? `<span class="rank-pontos rank-pontos--happy">${item.pontos}</span>`
+            : `<span class="rank-pontos rank-pontos--serious">${item.pontos}</span>`;
+
       return `
-        <tr${isLeader ? ' class="leader"' : ""}>
-          <td><span class="posicao${isLeader ? " leader-pos" : ""}">${i + 1}\u00BA</span>${trophy}${nome}</td>
+        <tr class="${rowClass}">
+          <td><span class="posicao${isLeader ? " leader-pos" : ""}">${i + 1}\u00BA</span>${emoji}${trophy}${nome}</td>
           <td>${pontos}</td>
         </tr>`;
     })

@@ -382,6 +382,10 @@ body {
   overflow: hidden;
 }
 
+.ranking-table tbody tr {
+  position: static;
+}
+
 .ranking-table {
   width: 100%;
   border-collapse: collapse;
@@ -512,12 +516,139 @@ body {
   }
 }
 
+/* Top 3 — alegres */
+.ranking-table tr.rank-happy:not(.leader) {
+  background: linear-gradient(90deg, #e8f8ec 0%, #fffde7 100%);
+}
+
+.ranking-table tr.rank-happy:not(.leader) td {
+  border-bottom-color: #c8e6c9;
+}
+
+.mood-emoji {
+  margin-right: 4px;
+  display: inline-block;
+}
+
+.mood-emoji--happy {
+  animation: happy-bounce 1.2s ease-in-out infinite;
+}
+
+@keyframes happy-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.2); }
+}
+
+.rank-nome--happy {
+  color: var(--green-dark);
+  font-weight: 600;
+}
+
+.rank-pontos--happy {
+  color: var(--green);
+  font-weight: 700;
+  animation: happy-pontos 1.5s ease-in-out infinite;
+}
+
+@keyframes happy-pontos {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+/* Meio — sérios */
+.ranking-table tr.rank-serious {
+  background: #f0f2f1;
+}
+
+.ranking-table tr.rank-serious td {
+  border-bottom-color: #dde5e0;
+  color: #3d4a42;
+}
+
+.mood-emoji--serious {
+  opacity: 0.85;
+}
+
+.rank-nome--serious {
+  font-weight: 500;
+  color: #4a574f;
+}
+
+.rank-pontos--serious {
+  color: #5c6b62;
+  font-weight: 600;
+}
+
+/* Últimos 4 — tristes (layout preservado) */
+.ranking-table tr.rank-sad td {
+  background-color: #e8eef4;
+  border-bottom-color: #c5d0dc;
+  color: #4a5568;
+}
+
+.ranking-table tr.rank-sad--worst td {
+  background-color: #edf2f7;
+  box-shadow: inset 4px 0 0 #a0aec0;
+}
+
+.mood-emoji--sad {
+  animation: sob-wiggle 1.5s ease-in-out infinite;
+}
+
+@keyframes sob-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}
+
+.rank-nome--sad {
+  font-weight: 600;
+  color: #4a5568;
+}
+
+.rank-nome--lanterna {
+  color: #c53030;
+}
+
+.sad-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 7px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5a6a7a;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid #c5d0dc;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.sad-tag--worst {
+  color: #9b2c2c;
+  border-color: #fc8181;
+  background: #fff5f5;
+}
+
+.rank-pontos--sad {
+  color: #718096;
+  font-weight: 700;
+}
+
+.ranking-table tr.rank-sad--worst .rank-pontos--sad {
+  color: #c53030;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ranking-table tr.leader,
   .leader-trophy,
   .leader-nome,
   .leader-badge,
-  .leader-pontos {
+  .leader-pontos,
+  .mood-emoji--happy,
+  .mood-emoji--sad,
+  .rank-pontos--happy {
     animation: none;
   }
 
