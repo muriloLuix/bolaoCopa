@@ -3,7 +3,7 @@
     "Brasil-Marrocos": { "casa": 1, "fora": 1 },
     "Haiti-Escócia": { "casa": 0, "fora": 1 },
     "Brasil-Haiti": { "casa": null, "fora": null },
-    "Marrocos-Escócia": { "casa": null, "fora": null },
+    "Marrocos-Escócia": { "casa": 1, "fora": 0 },
     "Brasil-Escócia": { "casa": null, "fora": null },
     "Marrocos-Haiti": { "casa": null, "fora": null }
   },
