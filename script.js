@@ -292,9 +292,6 @@ function initTabs() {
         p.classList.toggle("active", p.id === `panel-${target}`);
       });
 
-      const prankBox = document.getElementById("prank-box");
-      if (prankBox) prankBox.hidden = target === "ranking";
-
       if (target === "ranking") {
         initRankingAnimations();
       }
@@ -350,7 +347,6 @@ function initRankingAnimations() {
 
 async function init() {
   initTabs();
-  initPrankButton();
 
   try {
     const resultados = await carregarResultados();
@@ -365,99 +361,3 @@ async function init() {
 }
 
 init();
-
-function initPrankButton() {
-  const btn = document.getElementById("prank-btn");
-  const box = document.getElementById("prank-box");
-  if (!btn || !box) return;
-
-  const MARGIN = 12;
-  const FLEE_RADIUS = 110;
-  let fleeing = false;
-
-  function clamp(val, min, max) {
-    return Math.min(Math.max(val, min), max);
-  }
-
-  function randomPos() {
-    const w = btn.offsetWidth || 100;
-    const h = btn.offsetHeight || 40;
-    const header = document.querySelector(".header");
-    const headerH = header ? header.offsetHeight : 0;
-    const minY = headerH + MARGIN;
-    const maxX = window.innerWidth - w - MARGIN;
-    const maxY = window.innerHeight - h - MARGIN;
-    return {
-      x: clamp(MARGIN + Math.random() * Math.max(0, maxX - MARGIN), MARGIN, maxX),
-      y: clamp(minY + Math.random() * Math.max(0, maxY - minY), minY, maxY)
-    };
-  }
-
-  function teleport() {
-    const rect = btn.getBoundingClientRect();
-    const { x, y } = randomPos();
-
-    if (btn.style.position !== "fixed") {
-      btn.style.position = "fixed";
-      btn.style.left = `${rect.left}px`;
-      btn.style.top = `${rect.top}px`;
-      btn.style.zIndex = "200";
-    }
-
-    if (motionOk()) {
-      anime.remove(btn);
-      anime({
-        targets: btn,
-        left: x,
-        top: y,
-        scale: [1, 0.75, 1.15],
-        rotate: anime.random(-25, 25),
-        duration: 380,
-        easing: "easeOutElastic(1, .55)"
-      });
-    } else {
-      btn.style.left = `${x}px`;
-      btn.style.top = `${y}px`;
-    }
-  }
-
-  function distancia(mouseX, mouseY) {
-    const r = btn.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-    return Math.hypot(mouseX - cx, mouseY - cy);
-  }
-
-  function fugir(mouseX, mouseY) {
-    if (fleeing) return;
-    if (distancia(mouseX, mouseY) < FLEE_RADIUS) {
-      fleeing = true;
-      teleport();
-      requestAnimationFrame(() => {
-        fleeing = false;
-      });
-    }
-  }
-
-  function bloquear(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    teleport();
-  }
-
-  document.addEventListener("mousemove", (e) => fugir(e.clientX, e.clientY));
-  document.addEventListener("touchmove", (e) => {
-    const t = e.touches[0];
-    if (t) fugir(t.clientX, t.clientY);
-  }, { passive: true });
-
-  btn.addEventListener("mouseenter", teleport);
-  btn.addEventListener("mousedown", bloquear);
-  btn.addEventListener("click", bloquear);
-  btn.addEventListener("touchstart", bloquear, { passive: false });
-
-  window.addEventListener("resize", () => {
-    if (btn.style.position === "fixed") teleport();
-  });
-}
-

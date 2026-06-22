@@ -110,44 +110,6 @@ body {
 
 /* Admin hint - removido */
 
-/* Prank button */
-.prank-box {
-  position: relative;
-  min-height: 72px;
-  margin-bottom: 14px;
-  padding: 12px 14px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  text-align: center;
-}
-
-.prank-msg {
-  margin: 0 0 10px;
-  font-size: 0.88rem;
-  color: var(--text-muted);
-}
-
-.prank-btn {
-  padding: 8px 20px;
-  border: none;
-  border-radius: 999px;
-  background: var(--green);
-  color: #fff;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: none;
-  transition: background 0.15s;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: none;
-}
-
-.prank-btn:hover {
-  background: var(--green-dark);
-}
-
 /* Panels */
 .panel {
   display: none;
