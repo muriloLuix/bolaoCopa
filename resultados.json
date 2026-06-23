@@ -12,7 +12,7 @@
     "Noruega-Iraque": { "casa": 4, "fora": 1 },
     "França-Noruega": { "casa": null, "fora": null },
     "Senegal-Iraque": { "casa": null, "fora": null },
-    "França-Iraque": { "casa": null, "fora": null },
+    "França-Iraque": { "casa": 3, "fora": 0 },
     "Senegal-Noruega": { "casa": null, "fora": null }
   }
 }
