@@ -4,8 +4,8 @@
     "Haiti-Escócia": { "casa": 0, "fora": 1 },
     "Brasil-Haiti": { "casa": 3, "fora": 0 },
     "Marrocos-Escócia": { "casa": 1, "fora": 0 },
-    "Brasil-Escócia": { "casa": null, "fora": null },
-    "Marrocos-Haiti": { "casa": null, "fora": null }
+    "Brasil-Escócia": { "casa": 3, "fora": 0 },
+    "Marrocos-Haiti": { "casa": 4, "fora": 2 }
   },
   "I": {
     "França-Senegal": { "casa": 3, "fora": 1 },
