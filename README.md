@@ -42,6 +42,6 @@ vercel --prod   # produção
 index.html        # página principal
 style.css         # estilos
 script.js         # lógica e renderização
-data.js           # participantes, grupos e palpites
+data.js           # participantes, chaves (mata-mata) e palpites
 resultados.json   # placares reais (fonte da verdade)
 ```

@@ -20,144 +20,257 @@ function palpites(casa, fora) {
   };
 }
 
-const grupos = {
-  C: {
+function palpitesVazios() {
+  return palpites(
+    Array(participantes.length).fill(null),
+    Array(participantes.length).fill(null)
+  );
+}
+
+const chaves = {
+  A: {
     times: [
-      { nome: "Brasil", bandeira: "br" },
+      { nome: "Alemanha", bandeira: "de" },
+      { nome: "Paraguai", bandeira: "py" },
+      { nome: "Pa\u00EDses Baixos", bandeira: "nl" },
       { nome: "Marrocos", bandeira: "ma" },
-      { nome: "Haiti", bandeira: "ht" },
-      { nome: "Esc\u00F3cia", bandeira: "gb-sct" }
+      { nome: "Fran\u00E7a", bandeira: "fr" },
+      { nome: "Su\u00E9cia", bandeira: "se" },
+      { nome: "B\u00E9lgica", bandeira: "be" },
+      { nome: "Senegal", bandeira: "sn" },
+      { nome: "Estados Unidos", bandeira: "us" },
+      { nome: "B\u00F3snia e Herzegovina", bandeira: "ba" },
+      { nome: "Espanha", bandeira: "es" },
+      { nome: "\u00C1ustria", bandeira: "at" },
+      { nome: "Portugal", bandeira: "pt" },
+      { nome: "Cro\u00E1cia", bandeira: "hr" }
     ],
-    jogos: [
+    oitavas: [
       {
-        timeCasa: "Brasil",
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-06-28",
+        horario: "A confirmar",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: "Alemanha",
+        timeFora: "Paraguai",
+        data: "2026-06-29",
+        horario: "17h30",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: "Pa\u00EDses Baixos",
         timeFora: "Marrocos",
-        data: "2026-06-13",
-        horario: "19h",
-        palpites: palpites(
-          [2, 1, 1, 1, 2, 1, 2, 2, 2, 2, 2, 1],
-          [1, 1, 1, 0, 1, 2, 1, 1, 1, 0, 1, 0]
-        )
-      },
-      {
-        timeCasa: "Brasil",
-        timeFora: "Haiti",
-        data: "2026-06-19",
-        horario: "21h30",
-        palpites: palpites(
-          [4, 3, 3, 2, 5, 2, 3, 3, 3, 3, 3, 2],
-          [0, 0, 1, 0, 2, 1, 1, 0, 0, 0, 0, 0]
-        )
-      },
-      {
-        timeCasa: "Brasil",
-        timeFora: "Esc\u00F3cia",
-        data: "2026-06-24",
-        horario: "19h",
-        palpites: palpites(
-          [2, 2, 2, 3, 2, 3, 2, 1, 2, 2, 2, 2],
-          [0, 0, 1, 1, 2, 1, 0, 0, 0, 0, 1, 0]
-        )
-      },
-      {
-        timeCasa: "Marrocos",
-        timeFora: "Haiti",
-        data: "2026-06-24",
-        horario: "19h",
-        palpites: palpites(
-          [3, 2, 3, 4, 3, 2, 4, 0, 2, 1, 2, 3],
-          [1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0]
-        )
-      },
-      {
-        timeCasa: "Marrocos",
-        timeFora: "Esc\u00F3cia",
-        data: "2026-06-19",
-        horario: "19h",
-        palpites: palpites(
-          [1, 2, 2, 2, 2, 3, 2, 2, 1, 2, 1, 2],
-          [0, 1, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0]
-        )
-      },
-      {
-        timeCasa: "Haiti",
-        timeFora: "Esc\u00F3cia",
-        data: "2026-06-13",
+        data: "2026-06-29",
         horario: "22h",
-        palpites: palpites(
-          [0, 0, 1, 1, 0, 0, 2, 0, 0, 0, 1, 1],
-          [2, 2, 2, 3, 3, 2, 1, 1, 1, 0, 1, 1]
-        )
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: "Fran\u00E7a",
+        timeFora: "Su\u00E9cia",
+        data: "2026-06-30",
+        horario: "18h",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: "B\u00E9lgica",
+        timeFora: "Senegal",
+        data: "2026-07-01",
+        horario: "17h",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: "Estados Unidos",
+        timeFora: "B\u00F3snia e Herzegovina",
+        data: "2026-07-01",
+        horario: "21h",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: "Espanha",
+        timeFora: "\u00C1ustria",
+        data: "2026-07-02",
+        horario: "16h",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: "Portugal",
+        timeFora: "Cro\u00E1cia",
+        data: "2026-07-02",
+        horario: "20h",
+        palpites: palpitesVazios()
+      }
+    ],
+    quartas: [
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-04",
+        horario: "A confirmar",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-04",
+        horario: "18h",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-06",
+        horario: "16h",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-06",
+        horario: "21h",
+        palpites: palpitesVazios()
+      }
+    ],
+    semifinais: [
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-09",
+        horario: "A confirmar",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-10",
+        horario: "A confirmar",
+        palpites: palpitesVazios()
       }
     ]
   },
-  I: {
+  B: {
     times: [
-      { nome: "Fran\u00E7a", bandeira: "fr" },
-      { nome: "Senegal", bandeira: "sn" },
+      { nome: "Brasil", bandeira: "br" },
+      { nome: "Jap\u00E3o", bandeira: "jp" },
+      { nome: "Costa do Marfim", bandeira: "ci" },
       { nome: "Noruega", bandeira: "no" },
-      { nome: "Iraque", bandeira: "iq" }
+      { nome: "M\u00E9xico", bandeira: "mx" },
+      { nome: "Equador", bandeira: "ec" },
+      { nome: "Inglaterra", bandeira: "gb-eng" },
+      { nome: "RD Congo", bandeira: "cd" },
+      { nome: "Su\u00ED\u00E7a", bandeira: "ch" },
+      { nome: "Arg\u00E9lia", bandeira: "dz" },
+      { nome: "Austr\u00E1lia", bandeira: "au" },
+      { nome: "Egito", bandeira: "eg" },
+      { nome: "Argentina", bandeira: "ar" },
+      { nome: "Cabo Verde", bandeira: "cv" },
+      { nome: "Col\u00F4mbia", bandeira: "co" },
+      { nome: "Gana", bandeira: "gh" }
     ],
-    jogos: [
+    oitavas: [
       {
-        timeCasa: "Fran\u00E7a",
-        timeFora: "Senegal",
-        data: "2026-06-16",
-        horario: "16h",
-        palpites: palpites(
-          [2, 2, 1, 2, 3, 3, 2, 2, 3, 2, 2, 1],
-          [1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0]
-        )
+        timeCasa: "Brasil",
+        timeFora: "Jap\u00E3o",
+        data: "2026-06-29",
+        horario: "14h",
+        palpites: palpitesVazios()
       },
       {
-        timeCasa: "Fran\u00E7a",
+        timeCasa: "Costa do Marfim",
         timeFora: "Noruega",
-        data: "2026-06-26",
-        horario: "16h",
-        palpites: palpites(
-          [1, 2, 2, 1, 1, 2, 2, 2, 2, 0, 2, 2],
-          [0, 1, 2, 0, 1, 1, 1, 1, 1, 1, 1, 1]
-        )
+        data: "2026-06-30",
+        horario: "14h",
+        palpites: palpitesVazios()
       },
       {
-        timeCasa: "Fran\u00E7a",
-        timeFora: "Iraque",
-        data: "2026-06-22",
-        horario: "18h",
-        palpites: palpites(
-          [2, 3, 4, 0, 5, 4, 3, 3, 4, 2, 3, 2],
-          [0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0]
-        )
+        timeCasa: "M\u00E9xico",
+        timeFora: "Equador",
+        data: "2026-06-30",
+        horario: "22h",
+        palpites: palpitesVazios()
       },
       {
-        timeCasa: "Senegal",
-        timeFora: "Noruega",
-        data: "2026-06-22",
-        horario: "21h",
-        palpites: palpites(
-          [0, 1, 1, 1, 1, 1, 2, 1, 0, 0, 1, 0],
-          [1, 1, 2, 2, 1, 2, 2, 1, 1, 1, 1, 1]
-        )
+        timeCasa: "Inglaterra",
+        timeFora: "RD Congo",
+        data: "2026-07-01",
+        horario: "13h",
+        palpites: palpitesVazios()
       },
       {
-        timeCasa: "Senegal",
-        timeFora: "Iraque",
-        data: "2026-06-26",
-        horario: "16h",
-        palpites: palpites(
-          [2, 2, 3, 3, 2, 2, 1, 2, 2, 0, 2, 1],
-          [1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0]
-        )
+        timeCasa: "Su\u00ED\u00E7a",
+        timeFora: "Arg\u00E9lia",
+        data: "2026-07-03",
+        horario: "00h",
+        palpites: palpitesVazios()
       },
       {
-        timeCasa: "Noruega",
-        timeFora: "Iraque",
-        data: "2026-06-16",
+        timeCasa: "Austr\u00E1lia",
+        timeFora: "Egito",
+        data: "2026-07-03",
+        horario: "15h",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: "Argentina",
+        timeFora: "Cabo Verde",
+        data: "2026-07-03",
         horario: "19h",
-        palpites: palpites(
-          [3, 2, 3, 1, 2, 2, 3, 2, 2, 1, 1, 2],
-          [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0]
-        )
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: "Col\u00F4mbia",
+        timeFora: "Gana",
+        data: "2026-07-03",
+        horario: "22h30",
+        palpites: palpitesVazios()
+      }
+    ],
+    quartas: [
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-05",
+        horario: "17h",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-05",
+        horario: "21h",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-07",
+        horario: "13h",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-07",
+        horario: "17h",
+        palpites: palpitesVazios()
+      }
+    ],
+    semifinais: [
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-11",
+        horario: "18h",
+        palpites: palpitesVazios()
+      },
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-11",
+        horario: "22h",
+        palpites: palpitesVazios()
       }
     ]
   }

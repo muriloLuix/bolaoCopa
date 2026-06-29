@@ -1,18 +1,27 @@
 const estadoAbertura = {};
 
+const FASES = [
+  { id: "oitavas", titulo: "Oitavas de final" },
+  { id: "quartas", titulo: "Quartas de final" },
+  { id: "semifinais", titulo: "Semifinais" }
+];
+
 const bandeiraMap = {};
-Object.values(grupos).forEach((grupo) => {
-  grupo.times.forEach((t) => {
+Object.values(chaves).forEach((chave) => {
+  chave.times.forEach((t) => {
     bandeiraMap[t.nome] = t.bandeira;
   });
 });
 
-function jogoKey(grupoId, index) {
-  return `${grupoId}-${index}`;
+function jogoKey(chaveId, fase, index) {
+  return `${chaveId}-${fase}-${index}`;
 }
 
-function jogoResultadoKey(jogo) {
-  return `${jogo.timeCasa}-${jogo.timeFora}`;
+function jogoResultadoKey(chaveId, fase, index, jogo) {
+  if (jogo.timeCasa && jogo.timeFora) {
+    return `${jogo.timeCasa}-${jogo.timeFora}`;
+  }
+  return `${fase}-${index}`;
 }
 
 function placarPreenchido(placar) {
@@ -32,15 +41,17 @@ async function carregarResultados() {
 }
 
 function aplicarResultados(resultados) {
-  Object.keys(grupos).forEach((grupoId) => {
-    grupos[grupoId].jogos.forEach((jogo) => {
-      const key = jogoResultadoKey(jogo);
-      const r = resultados[grupoId]?.[key];
-      if (r && placarPreenchido(r)) {
-        jogo.placarReal = { casa: r.casa, fora: r.fora };
-      } else {
-        jogo.placarReal = null;
-      }
+  Object.keys(chaves).forEach((chaveId) => {
+    FASES.forEach(({ id: fase }) => {
+      chaves[chaveId][fase].forEach((jogo, index) => {
+        const key = jogoResultadoKey(chaveId, fase, index, jogo);
+        const r = resultados[chaveId]?.[key];
+        if (r && placarPreenchido(r)) {
+          jogo.placarReal = { casa: r.casa, fora: r.fora };
+        } else {
+          jogo.placarReal = null;
+        }
+      });
     });
   });
 }
@@ -64,12 +75,14 @@ function calcularRanking() {
     totais[p] = 0;
   });
 
-  Object.keys(grupos).forEach((grupoId) => {
-    grupos[grupoId].jogos.forEach((jogo) => {
-      if (!placarPreenchido(jogo.placarReal)) return;
-      participantes.forEach((p) => {
-        const pts = calcularPontos(jogo.palpites[p], jogo.placarReal);
-        if (pts !== null) totais[p] += pts;
+  Object.keys(chaves).forEach((chaveId) => {
+    FASES.forEach(({ id: fase }) => {
+      chaves[chaveId][fase].forEach((jogo) => {
+        if (!placarPreenchido(jogo.placarReal)) return;
+        participantes.forEach((p) => {
+          const pts = calcularPontos(jogo.palpites[p], jogo.placarReal);
+          if (pts !== null) totais[p] += pts;
+        });
       });
     });
   });
@@ -85,6 +98,9 @@ function flagImg(nome) {
 }
 
 function renderTime(nome) {
+  if (!nome) {
+    return `<span class="time-info time-info--tbd"><span class="flag-placeholder" aria-hidden="true">\uD83D\uDEE1\uFE0F</span><span>A definir</span></span>`;
+  }
   return `<span class="time-info">${flagImg(nome)}<span>${nome}</span></span>`;
 }
 
@@ -104,8 +120,42 @@ function renderPlacar(jogo) {
   return `<div class="placar-display placar-display--pendente">\uD83D\uDD1C A definir</div>`;
 }
 
+function parseHorario(horario) {
+  if (!horario || horario === "A confirmar") return null;
+  const m = horario.match(/^(\d+)h(\d+)?$/);
+  if (!m) return null;
+  return { h: parseInt(m[1], 10), mi: m[2] ? parseInt(m[2], 10) : 0 };
+}
+
+function jogoTimestamp(jogo) {
+  if (!jogo.data) return Number.MAX_SAFE_INTEGER;
+  const [ano, mes, dia] = jogo.data.split("-").map(Number);
+  const parsed = parseHorario(jogo.horario);
+  if (!parsed) return new Date(ano, mes - 1, dia, 23, 59).getTime();
+  return new Date(ano, mes - 1, dia, parsed.h, parsed.mi).getTime();
+}
+
+function ordenarJogos(jogos) {
+  return jogos
+    .map((jogo, originalIndex) => ({ jogo, originalIndex }))
+    .sort((a, b) => {
+      const pendente = (j) =>
+        !j.timeCasa ||
+        !j.timeFora ||
+        !j.horario ||
+        j.horario === "A confirmar";
+
+      const aPendente = pendente(a.jogo);
+      const bPendente = pendente(b.jogo);
+      if (aPendente && !bPendente) return 1;
+      if (!aPendente && bPendente) return -1;
+
+      return jogoTimestamp(a.jogo) - jogoTimestamp(b.jogo);
+    });
+}
+
 function formatarAgendaJogo(jogo) {
-  if (!jogo.data || !jogo.horario) return "";
+  if (!jogo.data) return "";
 
   const [ano, mes, dia] = jogo.data.split("-").map(Number);
   const agora = new Date();
@@ -114,72 +164,88 @@ function formatarAgendaJogo(jogo) {
     mes === agora.getMonth() + 1 &&
     dia === agora.getDate();
 
-  if (hoje) {
-    return `<span class="jogo-agenda jogo-agenda--hoje">HOJE \u00B7 ${jogo.horario}</span>`;
+  const horario = jogo.horario || "";
+
+  if (hoje && horario && horario !== "A confirmar") {
+    return `<span class="jogo-agenda jogo-agenda--hoje">HOJE \u00B7 ${horario}</span>`;
   }
 
   const meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-  return `<span class="jogo-agenda">${dia} ${meses[mes - 1]} \u00B7 ${jogo.horario}</span>`;
+  const horarioStr = horario ? ` \u00B7 ${horario}` : "";
+  return `<span class="jogo-agenda">${dia} ${meses[mes - 1]}${horarioStr}</span>`;
 }
 
-function renderGrupo(grupoId) {
-  const grupo = grupos[grupoId];
-  const panel = document.getElementById(`panel-${grupoId}`);
+function renderJogoCard(jogo, chaveId, fase, index) {
+  const key = jogoKey(chaveId, fase, index);
+  const temResultado = placarPreenchido(jogo.placarReal);
+  const aberto = jogoAberto(key, temResultado);
+  const statusLabel = temResultado ? "Finalizado" : "Pendente";
+  const statusClass = temResultado ? "jogo-status--finalizado" : "jogo-status--pendente";
 
-  panel.innerHTML = `<div class="jogos-grid">${grupo.jogos
-    .map((jogo, i) => {
-      const key = jogoKey(grupoId, i);
-      const temResultado = placarPreenchido(jogo.placarReal);
-      const aberto = jogoAberto(key, temResultado);
-      const statusLabel = temResultado ? "Finalizado" : "Pendente";
-      const statusClass = temResultado ? "jogo-status--finalizado" : "jogo-status--pendente";
+  const linhas = participantes
+    .map((p) => {
+      const palpite = jogo.palpites[p];
+      const pts = temResultado ? calcularPontos(palpite, jogo.placarReal) : null;
+      let cls = "";
+      if (pts === 3) cls = ' class="hit-exact"';
+      else if (pts === 1) cls = ' class="hit-result"';
 
-      const linhas = participantes
-        .map((p) => {
-          const palpite = jogo.palpites[p];
-          const pts = temResultado ? calcularPontos(palpite, jogo.placarReal) : null;
-          let cls = "";
-          if (pts === 3) cls = ' class="hit-exact"';
-          else if (pts === 1) cls = ' class="hit-result"';
+      const palpiteStr =
+        palpite && palpite.casa !== null && palpite.fora !== null
+          ? `${palpite.casa} \u00D7 ${palpite.fora}`
+          : '<span class="palpite-vazio">\u2014</span>';
 
-          const palpiteStr = palpite
-            ? `${palpite.casa} \u00D7 ${palpite.fora}`
-            : '<span class="palpite-vazio">\u2014</span>';
-
-          return `<tr${cls}><td>${p}</td><td>${palpiteStr}</td><td>${pts !== null ? `+${pts}` : "\u2014"}</td></tr>`;
-        })
-        .join("");
-
-      return `
-        <details class="jogo-card ${temResultado ? "jogo-card--finalizado" : "jogo-card--pendente"}" data-key="${key}"${aberto ? " open" : ""}>
-          <summary class="jogo-summary">
-            <span class="jogo-chevron" aria-hidden="true">\u25B6</span>
-            <div class="jogo-summary-main">
-              <div class="jogo-match">
-                <div class="jogo-times">
-                  ${renderTime(jogo.timeCasa)}
-                  <span class="jogo-vs">\u00D7</span>
-                  ${renderTime(jogo.timeFora)}
-                </div>
-                ${formatarAgendaJogo(jogo)}
-              </div>
-              <span class="jogo-status ${statusClass}">${statusLabel}</span>
-            </div>
-            ${renderPlacar(jogo)}
-          </summary>
-          <div class="jogo-body">
-            <div class="palpites-table-wrap">
-              <table class="palpites-table">
-                <thead>
-                  <tr><th>Participante</th><th>Palpite</th><th>Pts</th></tr>
-                </thead>
-                <tbody>${linhas}</tbody>
-              </table>
-            </div>
-          </div>
-        </details>`;
+      return `<tr${cls}><td>${p}</td><td>${palpiteStr}</td><td>${pts !== null ? `+${pts}` : "\u2014"}</td></tr>`;
     })
-    .join("")}</div>`;
+    .join("");
+
+  return `
+    <details class="jogo-card ${temResultado ? "jogo-card--finalizado" : "jogo-card--pendente"}" data-key="${key}"${aberto ? " open" : ""}>
+      <summary class="jogo-summary">
+        <span class="jogo-chevron" aria-hidden="true">\u25B6</span>
+        <div class="jogo-summary-main">
+          <div class="jogo-match">
+            <div class="jogo-times">
+              ${renderTime(jogo.timeCasa)}
+              <span class="jogo-vs">\u00D7</span>
+              ${renderTime(jogo.timeFora)}
+            </div>
+            ${formatarAgendaJogo(jogo)}
+          </div>
+          <span class="jogo-status ${statusClass}">${statusLabel}</span>
+        </div>
+        ${renderPlacar(jogo)}
+      </summary>
+      <div class="jogo-body">
+        <div class="palpites-table-wrap">
+          <table class="palpites-table">
+            <thead>
+              <tr><th>Participante</th><th>Palpite</th><th>Pts</th></tr>
+            </thead>
+            <tbody>${linhas}</tbody>
+          </table>
+        </div>
+      </div>
+    </details>`;
+}
+
+function renderChave(chaveId) {
+  const chave = chaves[chaveId];
+  const panel = document.getElementById(`panel-${chaveId}`);
+
+  const secoes = FASES.map(({ id: fase, titulo }) => {
+    const cards = ordenarJogos(chave[fase])
+      .map(({ jogo, originalIndex }) => renderJogoCard(jogo, chaveId, fase, originalIndex))
+      .join("");
+
+    return `
+      <section class="fase-section">
+        <h2 class="fase-titulo">${titulo}</h2>
+        <div class="jogos-grid">${cards}</div>
+      </section>`;
+  }).join("");
+
+  panel.innerHTML = secoes;
 
   panel.querySelectorAll(".jogo-card").forEach((card) => {
     card.addEventListener("toggle", () => {
@@ -351,8 +417,8 @@ async function init() {
   try {
     const resultados = await carregarResultados();
     aplicarResultados(resultados);
-    renderGrupo("C");
-    renderGrupo("I");
+    renderChave("A");
+    renderChave("B");
     renderRanking();
   } catch (err) {
     console.error(err);

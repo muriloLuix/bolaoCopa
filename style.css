@@ -254,6 +254,36 @@ body {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
 }
 
+.flag-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 18px;
+  font-size: 0.85rem;
+  opacity: 0.55;
+}
+
+.time-info--tbd span:last-child {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.fase-section + .fase-section {
+  margin-top: 28px;
+}
+
+.fase-titulo {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--green-dark);
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--green-light);
+}
+
 .jogo-vs {
   color: var(--text-muted);
   font-weight: 400;

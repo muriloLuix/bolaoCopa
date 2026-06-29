@@ -1,18 +1,34 @@
 {
-  "C": {
-    "Brasil-Marrocos": { "casa": 1, "fora": 1 },
-    "Haiti-Escócia": { "casa": 0, "fora": 1 },
-    "Brasil-Haiti": { "casa": 3, "fora": 0 },
-    "Marrocos-Escócia": { "casa": 1, "fora": 0 },
-    "Brasil-Escócia": { "casa": 3, "fora": 0 },
-    "Marrocos-Haiti": { "casa": 4, "fora": 2 }
+  "A": {
+    "oitavas-0": null,
+    "Alemanha-Paraguai": null,
+    "Países Baixos-Marrocos": null,
+    "França-Suécia": null,
+    "Bélgica-Senegal": null,
+    "Estados Unidos-Bósnia e Herzegovina": null,
+    "Espanha-Áustria": null,
+    "Portugal-Croácia": null,
+    "quartas-0": null,
+    "quartas-1": null,
+    "quartas-2": null,
+    "quartas-3": null,
+    "semifinais-0": null,
+    "semifinais-1": null
   },
-  "I": {
-    "França-Senegal": { "casa": 3, "fora": 1 },
-    "Noruega-Iraque": { "casa": 4, "fora": 1 },
-    "França-Noruega": { "casa": 1, "fora": 4 },
-    "Senegal-Iraque": { "casa": 5, "fora": 0 },
-    "França-Iraque": { "casa": 3, "fora": 0 },
-    "Senegal-Noruega": { "casa": 2, "fora": 3 }
+  "B": {
+    "Brasil-Japão": null,
+    "Costa do Marfim-Noruega": null,
+    "México-Equador": null,
+    "Inglaterra-RD Congo": null,
+    "Suíça-Argélia": null,
+    "Austrália-Egito": null,
+    "Argentina-Cabo Verde": null,
+    "Colômbia-Gana": null,
+    "quartas-0": null,
+    "quartas-1": null,
+    "quartas-2": null,
+    "quartas-3": null,
+    "semifinais-0": null,
+    "semifinais-1": null
   }
 }
