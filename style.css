@@ -31,6 +31,7 @@ body {
   color: var(--text);
   line-height: 1.5;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 /* Header fixo */
@@ -271,11 +272,14 @@ body {
   padding: 4px;
   box-shadow: var(--shadow);
   margin-bottom: 16px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tab {
-  flex: 1;
-  padding: 10px 6px;
+  flex: 1 0 auto;
+  min-width: max-content;
+  padding: 10px 8px;
   border: none;
   background: transparent;
   border-radius: 8px;
@@ -804,6 +808,361 @@ body {
   font-weight: 600;
 }
 
+/* Chaveamento (mata-mata) */
+#panel-chaveamento {
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+.chaveamento-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.chaveamento-header {
+  text-align: center;
+  padding: 8px 4px 4px;
+}
+
+.chaveamento-titulo {
+  font-size: 1.35rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #0d2b6e;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.chaveamento-sub {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.bracket-chave {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.06) 0%, transparent 50%),
+    linear-gradient(180deg, #0d2b6e 0%, #061a45 100%);
+  border-radius: 16px;
+  padding: 20px 16px 24px;
+  box-shadow: 0 8px 28px rgba(6, 26, 69, 0.35);
+  border: 2px solid #1a3f8f;
+  width: 100%;
+}
+
+.bracket-scroll {
+  width: 100%;
+}
+
+.bracket-board {
+  min-height: 520px;
+  padding: 8px 0;
+}
+
+.bracket-board--unificado {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.15fr)
+    minmax(0, 1fr)
+    minmax(0, 0.95fr)
+    minmax(0, 0.9fr)
+    minmax(0, 1.08fr)
+    minmax(0, 0.9fr)
+    minmax(0, 0.95fr)
+    minmax(0, 1fr)
+    minmax(0, 1.15fr);
+  width: 100%;
+  min-height: 780px;
+  gap: 4px;
+}
+
+.bracket-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  position: relative;
+}
+
+.bracket-fase-label,
+.bracket-final-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.75);
+  margin-bottom: 8px;
+  flex-shrink: 0;
+  text-align: center;
+  width: 100%;
+}
+
+.bracket-final-label {
+  font-size: 0.85rem;
+  color: #f6e05e;
+  letter-spacing: 0.14em;
+}
+
+.bracket-fase-label--terceiro {
+  display: none;
+}
+
+.bracket-matches {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  flex: 1;
+  width: 100%;
+  gap: 6px;
+  padding: 0 6px;
+}
+
+.bracket-board--unificado .bracket-matches {
+  min-height: 720px;
+}
+
+.bracket-col--tier-8 .bracket-matches { gap: 4px; }
+.bracket-col--tier-4 .bracket-matches { padding-top: 24px; padding-bottom: 24px; }
+.bracket-col--tier-2 .bracket-matches { padding-top: 80px; padding-bottom: 80px; }
+.bracket-col--tier-1 .bracket-matches { padding-top: 0; padding-bottom: 0; justify-content: center; }
+
+.bracket-col--tier-4 .bracket-matches { min-height: 720px; }
+.bracket-col--tier-2 .bracket-matches { min-height: 720px; }
+.bracket-col--tier-1 .bracket-matches { min-height: 720px; }
+
+.bracket-col--center {
+  justify-content: center;
+  padding: 0 6px;
+  gap: 10px;
+}
+
+.bracket-center-block {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.bracket-center-block--final {
+  border: 2px solid #f6e05e;
+  background: rgba(8, 24, 64, 0.95);
+}
+
+.bracket-center-block--terceiro {
+  border: 2px solid #90cdf4;
+  background: rgba(8, 24, 64, 0.85);
+}
+
+.bracket-center-titulo {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.bracket-center-titulo--final {
+  color: #1a1a1a;
+  background: linear-gradient(90deg, #ecc94b, #f6e05e, #ecc94b);
+}
+
+.bracket-center-titulo--terceiro {
+  color: #fff;
+  background: linear-gradient(90deg, #2c5282, #4299e1, #2c5282);
+}
+
+.bracket-center-block .bracket-match-wrap {
+  padding: 6px;
+}
+
+.bracket-center-block .bracket-dupla {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.bracket-dupla--final.bracket-dupla--ok {
+  border: none;
+}
+
+.bracket-dupla--terceiro.bracket-dupla--ok {
+  border: none;
+}
+
+.bracket-trophy {
+  font-size: 2.2rem;
+  line-height: 1;
+  margin: 6px 0;
+  filter: drop-shadow(0 2px 8px rgba(246, 224, 94, 0.35));
+}
+
+.bracket-match-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.bracket-col--left .bracket-match-wrap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -8px;
+  width: 8px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.55);
+  transform: translateY(-50%);
+}
+
+.bracket-col--right .bracket-match-wrap::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -8px;
+  width: 8px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.55);
+  transform: translateY(-50%);
+}
+
+.bracket-col--center .bracket-match-wrap--final-top::before,
+.bracket-col--center .bracket-match-wrap--final-top::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.55);
+  transform: translateY(-50%);
+}
+
+.bracket-col--center .bracket-match-wrap--final-top::before { left: -8px; }
+.bracket-col--center .bracket-match-wrap--final-top::after { right: -8px; }
+
+.bracket-dupla {
+  position: relative;
+  background: rgba(8, 24, 64, 0.92);
+  border: 2px solid #d4a017;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.bracket-dupla--ok {
+  border-color: #68d391;
+}
+
+.bracket-team {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  min-height: 34px;
+  font-size: 0.74rem;
+  color: #fff;
+  border-bottom: 1px solid rgba(212, 160, 23, 0.25);
+}
+
+.bracket-team:last-child {
+  border-bottom: none;
+}
+
+.bracket-flag {
+  width: 24px;
+  height: 16px;
+  object-fit: cover;
+  border-radius: 2px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.bracket-flag--ph {
+  font-size: 0.85rem;
+  line-height: 1;
+  width: 22px;
+  text-align: center;
+}
+
+.bracket-team-nome {
+  white-space: normal;
+  overflow: visible;
+  word-break: break-word;
+  line-height: 1.15;
+  hyphens: auto;
+}
+
+.bracket-team-nome--tbd {
+  opacity: 0.65;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.bracket-team-gol {
+  flex-shrink: 0;
+  font-weight: 800;
+  font-size: 0.78rem;
+  min-width: 16px;
+  text-align: center;
+  color: #f6e05e;
+  padding-left: 2px;
+}
+
+.bracket-team--winner {
+  background: rgba(26, 122, 58, 0.55);
+  font-weight: 700;
+}
+
+.bracket-team--loser {
+  opacity: 0.42;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.bracket-team--loser .bracket-team-nome {
+  text-decoration: line-through;
+}
+
+.bracket-team--tbd,
+.bracket-team--pending {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.bracket-placar {
+  display: block;
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #e6fffa;
+  background: rgba(26, 122, 58, 0.65);
+  padding: 3px 6px;
+  border-top: 1px solid rgba(104, 211, 145, 0.45);
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+}
+
+.bracket-campeao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 6px 8px;
+  font-size: 0.7rem;
+  color: #f6e05e;
+  text-align: center;
+  border-top: 1px dashed rgba(246, 224, 94, 0.35);
+}
+
+.bracket-campeao strong {
+  font-weight: 800;
+}
+
 /* Responsive */
 @media (max-width: 600px) {
   :root {
@@ -861,5 +1220,28 @@ body {
   .palpites-table th,
   .palpites-table td {
     padding: 6px 6px;
+  }
+
+  .chaveamento-titulo {
+    font-size: 1.1rem;
+  }
+
+  #panel-chaveamento {
+    padding: 0 12px;
+  }
+
+  .bracket-board--unificado {
+    min-height: 660px;
+  }
+
+  .bracket-team {
+    font-size: 0.66rem;
+    padding: 5px 6px;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+  }
+
+  .bracket-flag {
+    width: 20px;
+    height: 14px;
   }
 }

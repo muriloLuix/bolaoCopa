@@ -1,4 +1,6 @@
 const estadoAbertura = {};
+let placarFinal = null;
+let placarTerceiro = null;
 
 const FASES = [
   { id: "avos16", titulo: "16 avos de final" },
@@ -42,6 +44,9 @@ async function carregarResultados() {
 }
 
 function aplicarResultados(resultados) {
+  placarFinal = placarPreenchido(resultados.final) ? resultados.final : null;
+  placarTerceiro = placarPreenchido(resultados["terceiro-lugar"]) ? resultados["terceiro-lugar"] : null;
+
   Object.keys(chaves).forEach((chaveId) => {
     FASES.forEach(({ id: fase }) => {
       chaves[chaveId][fase].forEach((jogo, index) => {
@@ -288,6 +293,174 @@ function rankNomeHtml(item, index, total, isLeader) {
   return `<span class="rank-nome rank-nome--serious">${item.nome}</span>`;
 }
 
+function analisarJogoBracket(jogo, casaOverride, foraOverride) {
+  const casa = casaOverride ?? jogo.timeCasa ?? null;
+  const fora = foraOverride ?? jogo.timeFora ?? null;
+  let res = null;
+
+  if (placarPreenchido(jogo.placarReal) && casa && fora) {
+    const { casa: gCasa, fora: gFora } = jogo.placarReal;
+    if (gCasa === gFora) {
+      res = { empate: true };
+    } else {
+      res = {
+        vencedor: gCasa > gFora ? casa : fora,
+        perdedor: gCasa > gFora ? fora : casa
+      };
+    }
+  }
+
+  return {
+    casa,
+    fora,
+    res,
+    placar: placarPreenchido(jogo.placarReal) ? jogo.placarReal : null
+  };
+}
+
+function construirEstadoBracket(chaveId) {
+  const chave = chaves[chaveId];
+  const avos = chave.avos16.map((jogo) => analisarJogoBracket(jogo));
+
+  const oitavas = chave.oitavas.map((jogo, i) => {
+    const casa = jogo.timeCasa || avos[i * 2]?.res?.vencedor || null;
+    const fora = jogo.timeFora || avos[i * 2 + 1]?.res?.vencedor || null;
+    return analisarJogoBracket(jogo, casa, fora);
+  });
+
+  const quartas = chave.quartas.map((jogo, i) => {
+    const casa = jogo.timeCasa || oitavas[i * 2]?.res?.vencedor || null;
+    const fora = jogo.timeFora || oitavas[i * 2 + 1]?.res?.vencedor || null;
+    return analisarJogoBracket(jogo, casa, fora);
+  });
+
+  const semi = chave.semifinais.map((jogo) => {
+    const casa = jogo.timeCasa || quartas[0]?.res?.vencedor || null;
+    const fora = jogo.timeFora || quartas[1]?.res?.vencedor || null;
+    return analisarJogoBracket(jogo, casa, fora);
+  });
+
+  return { avos, oitavas, quartas, semi };
+}
+
+function statusTimeBracket(nome, res) {
+  if (!nome) return "tbd";
+  if (!res || res.empate) return "pending";
+  if (res.vencedor === nome) return "winner";
+  if (res.perdedor === nome) return "loser";
+  return "pending";
+}
+
+function flagImgBracket(nome) {
+  if (!nome) {
+    return '<span class="bracket-flag bracket-flag--ph" aria-hidden="true">\uD83D\uDEE1\uFE0F</span>';
+  }
+  const code = bandeiraMap[nome] || "un";
+  return `<img class="bracket-flag" src="https://flagcdn.com/${code}.svg" alt="" loading="lazy">`;
+}
+
+function renderBracketTime(nome, status, gol) {
+  const golHtml = gol !== null ? `<span class="bracket-team-gol">${gol}</span>` : "";
+  const nomeHtml = nome
+    ? `<span class="bracket-team-nome">${nome}</span>`
+    : '<span class="bracket-team-nome bracket-team-nome--tbd">A definir</span>';
+
+  return `
+    <div class="bracket-team bracket-team--${status}">
+      ${flagImgBracket(nome)}
+      ${nomeHtml}
+      ${golHtml}
+    </div>`;
+}
+
+function renderBracketDupla(estado, tipo) {
+  const { casa, fora, res, placar } = estado;
+  const tipoClass = tipo ? ` bracket-dupla--${tipo}` : "";
+  const placarHtml = placar
+    ? `<div class="bracket-placar">${placar.casa} \u00D7 ${placar.fora}</div>`
+    : "";
+
+  return `
+    <div class="bracket-dupla${placar ? " bracket-dupla--ok" : ""}${tipoClass}">
+      ${renderBracketTime(casa, statusTimeBracket(casa, res), placar ? placar.casa : null)}
+      ${renderBracketTime(fora, statusTimeBracket(fora, res), placar ? placar.fora : null)}
+      ${placarHtml}
+    </div>`;
+}
+
+function renderBracketCol(matches, faseLabel, side, tier) {
+  const duplas = matches.map((m) => `<div class="bracket-match-wrap">${renderBracketDupla(m)}</div>`).join("");
+
+  return `
+    <div class="bracket-col bracket-col--${side} bracket-col--tier-${tier}">
+      <span class="bracket-fase-label">${faseLabel}</span>
+      <div class="bracket-matches">${duplas}</div>
+    </div>`;
+}
+
+function renderBracketCenter(final, terceiro, campeao) {
+  const campeaoHtml = campeao
+    ? `<p class="bracket-campeao">${flagImgBracket(campeao)}<strong>${campeao}</strong></p>`
+    : "";
+
+  return `
+    <div class="bracket-col bracket-col--center">
+      <section class="bracket-center-block bracket-center-block--final" aria-label="Final">
+        <h4 class="bracket-center-titulo bracket-center-titulo--final">Final</h4>
+        <div class="bracket-match-wrap bracket-match-wrap--final-top">
+          ${renderBracketDupla(final, "final")}
+        </div>
+        ${campeaoHtml}
+      </section>
+      <div class="bracket-trophy" aria-hidden="true">\uD83C\uDFC6</div>
+      <section class="bracket-center-block bracket-center-block--terceiro" aria-label="Disputa de terceiro lugar">
+        <h4 class="bracket-center-titulo bracket-center-titulo--terceiro">3\u00BA lugar</h4>
+        <div class="bracket-match-wrap bracket-match-wrap--terceiro">
+          ${renderBracketDupla(terceiro, "terceiro")}
+        </div>
+      </section>
+    </div>`;
+}
+
+function renderChaveamento() {
+  const panel = document.getElementById("panel-chaveamento");
+  const estadoA = construirEstadoBracket("A");
+  const estadoB = construirEstadoBracket("B");
+
+  const finalCasa = estadoA.semi[0]?.res?.vencedor || null;
+  const finalFora = estadoB.semi[0]?.res?.vencedor || null;
+  const final = analisarJogoBracket({ placarReal: placarFinal }, finalCasa, finalFora);
+
+  const terceiroCasa = estadoA.semi[0]?.res?.perdedor || null;
+  const terceiroFora = estadoB.semi[0]?.res?.perdedor || null;
+  const terceiro = analisarJogoBracket({ placarReal: placarTerceiro }, terceiroCasa, terceiroFora);
+
+  const campeao = final.res?.vencedor || null;
+
+  panel.innerHTML = `
+    <div class="chaveamento-wrap">
+      <header class="chaveamento-header">
+        <h2 class="chaveamento-titulo">Caminho at\u00E9 a final</h2>
+        <p class="chaveamento-sub">Vencedores e eliminados conforme o placar dos 90 minutos</p>
+      </header>
+      <article class="bracket-chave" aria-label="Chaveamento da Copa">
+        <div class="bracket-scroll">
+          <div class="bracket-board bracket-board--unificado">
+            ${renderBracketCol(estadoA.avos, "16 avos", "left", 8)}
+            ${renderBracketCol(estadoA.oitavas, "Oitavas", "left", 4)}
+            ${renderBracketCol(estadoA.quartas, "Quartas", "left", 2)}
+            ${renderBracketCol(estadoA.semi, "Semi", "left", 1)}
+            ${renderBracketCenter(final, terceiro, campeao)}
+            ${renderBracketCol(estadoB.semi, "Semi", "right", 1)}
+            ${renderBracketCol(estadoB.quartas, "Quartas", "right", 2)}
+            ${renderBracketCol(estadoB.oitavas, "Oitavas", "right", 4)}
+            ${renderBracketCol(estadoB.avos, "16 avos", "right", 8)}
+          </div>
+        </div>
+      </article>
+    </div>`;
+}
+
 function coletarEliminados() {
   const faseTitulo = Object.fromEntries(FASES.map((f) => [f.id, f.titulo]));
   const eliminados = [];
@@ -509,6 +682,7 @@ async function init() {
     renderChave("B");
     renderRanking();
     renderEliminados();
+    renderChaveamento();
   } catch (err) {
     console.error(err);
     renderErro("N\u00E3o foi poss\u00EDvel carregar resultados.json. Use um servidor local (npx serve .) ou acesse pelo deploy na Vercel.");
