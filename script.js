@@ -1,6 +1,7 @@
 const estadoAbertura = {};
 
 const FASES = [
+  { id: "avos16", titulo: "16 avos de final" },
   { id: "oitavas", titulo: "Oitavas de final" },
   { id: "quartas", titulo: "Quartas de final" },
   { id: "semifinais", titulo: "Semifinais" }
@@ -64,6 +65,9 @@ function resultado(casa, fora) {
 
 function calcularPontos(palpite, placarReal) {
   if (!placarPreenchido(placarReal) || !palpite) return null;
+  if (palpite.casa === null || palpite.fora === null || Number.isNaN(palpite.casa) || Number.isNaN(palpite.fora)) {
+    return null;
+  }
   if (palpite.casa === placarReal.casa && palpite.fora === placarReal.fora) return 3;
   if (resultado(palpite.casa, palpite.fora) === resultado(placarReal.casa, placarReal.fora)) return 1;
   return 0;
@@ -284,6 +288,67 @@ function rankNomeHtml(item, index, total, isLeader) {
   return `<span class="rank-nome rank-nome--serious">${item.nome}</span>`;
 }
 
+function coletarEliminados() {
+  const faseTitulo = Object.fromEntries(FASES.map((f) => [f.id, f.titulo]));
+  const eliminados = [];
+
+  Object.keys(chaves).forEach((chaveId) => {
+    FASES.forEach(({ id: fase }) => {
+      chaves[chaveId][fase].forEach((jogo) => {
+        if (!jogo.timeCasa || !jogo.timeFora || !placarPreenchido(jogo.placarReal)) return;
+
+        const { casa, fora } = jogo.placarReal;
+        if (casa === fora) return;
+
+        const perdedor = casa > fora ? jogo.timeFora : jogo.timeCasa;
+        const vencedor = casa > fora ? jogo.timeCasa : jogo.timeFora;
+
+        eliminados.push({
+          time: perdedor,
+          chaveId,
+          fase: faseTitulo[fase],
+          adversario: vencedor,
+          placar: `${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora}`,
+          ordem: jogoTimestamp(jogo)
+        });
+      });
+    });
+  });
+
+  return eliminados.sort((a, b) => b.ordem - a.ordem);
+}
+
+function renderEliminados() {
+  const panel = document.getElementById("panel-eliminados");
+  const eliminados = coletarEliminados();
+
+  if (eliminados.length === 0) {
+    panel.innerHTML = `
+      <div class="eliminados-card eliminados-card--vazio">
+        <p class="eliminados-vazio">Nenhuma sele\u00E7\u00E3o eliminada ainda.</p>
+      </div>`;
+    return;
+  }
+
+  const linhas = eliminados
+    .map(
+      (item) => `
+      <li class="eliminado-item">
+        <div class="eliminado-time">${renderTime(item.time)}</div>
+        <div class="eliminado-detalhe">
+          <span class="eliminado-chave">Chave ${item.chaveId}</span>
+          <span class="eliminado-meta">${item.fase} \u00B7 ${item.placar} vs ${item.adversario}</span>
+        </div>
+      </li>`
+    )
+    .join("");
+
+  panel.innerHTML = `
+    <div class="eliminados-card">
+      <ul class="eliminados-list">${linhas}</ul>
+    </div>`;
+}
+
 function renderRanking() {
   const panel = document.getElementById("panel-ranking");
   const ranking = calcularRanking();
@@ -334,10 +399,8 @@ function renderRanking() {
 }
 
 function renderErro(msg) {
-  document.querySelectorAll(".panel").forEach((p) => {
-    if (p.id !== "panel-ranking") {
-      p.innerHTML = `<p class="erro-carregamento">${msg}</p>`;
-    }
+  document.querySelectorAll("#panel-A, #panel-B").forEach((p) => {
+    p.innerHTML = `<p class="erro-carregamento">${msg}</p>`;
   });
 }
 
@@ -420,6 +483,7 @@ async function init() {
     renderChave("A");
     renderChave("B");
     renderRanking();
+    renderEliminados();
   } catch (err) {
     console.error(err);
     renderErro("N\u00E3o foi poss\u00EDvel carregar resultados.json. Use um servidor local (npx serve .) ou acesse pelo deploy na Vercel.");

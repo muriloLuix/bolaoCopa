@@ -6,6 +6,8 @@ Site estático (HTML + CSS + JS) para acompanhar o bolão da Copa do Mundo da em
 
 Os placares reais ficam em `resultados.json`. Edite esse arquivo manualmente conforme os jogos terminam, depois faça o deploy novamente na Vercel (ou git push se conectado ao GitHub) para todos verem o resultado atualizado.
 
+O mata-mata segue a estrutura da Copa 2026: **16 avos** → **oitavas** → **quartas** → **semifinais** (Chave A e Chave B).
+
 1. Abra `resultados.json`
 2. Localize o jogo pela chave `TimeCasa-TimeFora` (ex.: `Brasil-Marrocos`)
 3. Troque `null` pelo placar real: `{ "casa": 2, "fora": 1 }`

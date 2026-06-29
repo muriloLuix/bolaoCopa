@@ -1,6 +1,6 @@
 {
   "A": {
-    "oitavas-0": null,
+    "África do Sul-Canadá": { "casa": 0, "fora": 1 },
     "Alemanha-Paraguai": null,
     "Países Baixos-Marrocos": null,
     "França-Suécia": null,
@@ -8,12 +8,13 @@
     "Estados Unidos-Bósnia e Herzegovina": null,
     "Espanha-Áustria": null,
     "Portugal-Croácia": null,
+    "oitavas-0": null,
+    "oitavas-1": null,
+    "oitavas-2": null,
+    "oitavas-3": null,
     "quartas-0": null,
     "quartas-1": null,
-    "quartas-2": null,
-    "quartas-3": null,
-    "semifinais-0": null,
-    "semifinais-1": null
+    "semifinais-0": null
   },
   "B": {
     "Brasil-Japão": null,
@@ -24,11 +25,12 @@
     "Austrália-Egito": null,
     "Argentina-Cabo Verde": null,
     "Colômbia-Gana": null,
+    "oitavas-0": null,
+    "oitavas-1": null,
+    "oitavas-2": null,
+    "oitavas-3": null,
     "quartas-0": null,
     "quartas-1": null,
-    "quartas-2": null,
-    "quartas-3": null,
-    "semifinais-0": null,
-    "semifinais-1": null
+    "semifinais-0": null
   }
 }

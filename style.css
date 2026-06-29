@@ -87,11 +87,11 @@ body {
 
 .tab {
   flex: 1;
-  padding: 10px 8px;
+  padding: 10px 6px;
   border: none;
   background: transparent;
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-muted);
   cursor: pointer;
@@ -381,6 +381,68 @@ body {
 
 .palpite-vazio {
   color: #bbb;
+}
+
+/* Eliminados */
+.eliminados-card {
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.eliminados-card--vazio {
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.eliminados-vazio {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.eliminados-list {
+  list-style: none;
+}
+
+.eliminado-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  box-shadow: inset 3px 0 0 #c53030;
+}
+
+.eliminado-item:last-child {
+  border-bottom: none;
+}
+
+.eliminado-time .time-info {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.eliminado-detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.eliminado-chave {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.eliminado-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
 }
 
 /* Ranking */

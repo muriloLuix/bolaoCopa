@@ -30,6 +30,8 @@ function palpitesVazios() {
 const chaves = {
   A: {
     times: [
+      { nome: "\u00C1frica do Sul", bandeira: "za" },
+      { nome: "Canad\u00E1", bandeira: "ca" },
       { nome: "Alemanha", bandeira: "de" },
       { nome: "Paraguai", bandeira: "py" },
       { nome: "Pa\u00EDses Baixos", bandeira: "nl" },
@@ -45,12 +47,12 @@ const chaves = {
       { nome: "Portugal", bandeira: "pt" },
       { nome: "Cro\u00E1cia", bandeira: "hr" }
     ],
-    oitavas: [
+    avos16: [
       {
-        timeCasa: null,
-        timeFora: null,
+        timeCasa: "\u00C1frica do Sul",
+        timeFora: "Canad\u00E1",
         data: "2026-06-28",
-        horario: "A confirmar",
+        horario: "16h",
         palpites: palpitesVazios()
       },
       {
@@ -103,12 +105,12 @@ const chaves = {
         palpites: palpitesVazios()
       }
     ],
-    quartas: [
+    oitavas: [
       {
         timeCasa: null,
         timeFora: null,
         data: "2026-07-04",
-        horario: "A confirmar",
+        horario: "14h",
         palpites: palpitesVazios()
       },
       {
@@ -133,19 +135,28 @@ const chaves = {
         palpites: palpitesVazios()
       }
     ],
-    semifinais: [
+    quartas: [
       {
         timeCasa: null,
         timeFora: null,
         data: "2026-07-09",
-        horario: "A confirmar",
+        horario: "17h",
         palpites: palpitesVazios()
       },
       {
         timeCasa: null,
         timeFora: null,
         data: "2026-07-10",
-        horario: "A confirmar",
+        horario: "16h",
+        palpites: palpitesVazios()
+      }
+    ],
+    semifinais: [
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-14",
+        horario: "16h",
         palpites: palpitesVazios()
       }
     ]
@@ -169,7 +180,7 @@ const chaves = {
       { nome: "Col\u00F4mbia", bandeira: "co" },
       { nome: "Gana", bandeira: "gh" }
     ],
-    oitavas: [
+    avos16: [
       {
         timeCasa: "Brasil",
         timeFora: "Jap\u00E3o",
@@ -227,7 +238,7 @@ const chaves = {
         palpites: palpitesVazios()
       }
     ],
-    quartas: [
+    oitavas: [
       {
         timeCasa: null,
         timeFora: null,
@@ -257,7 +268,7 @@ const chaves = {
         palpites: palpitesVazios()
       }
     ],
-    semifinais: [
+    quartas: [
       {
         timeCasa: null,
         timeFora: null,
@@ -270,6 +281,15 @@ const chaves = {
         timeFora: null,
         data: "2026-07-11",
         horario: "22h",
+        palpites: palpitesVazios()
+      }
+    ],
+    semifinais: [
+      {
+        timeCasa: null,
+        timeFora: null,
+        data: "2026-07-15",
+        horario: "16h",
         palpites: palpitesVazios()
       }
     ]
