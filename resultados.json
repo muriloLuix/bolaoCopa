@@ -10,8 +10,8 @@
   "I": {
     "França-Senegal": { "casa": 3, "fora": 1 },
     "Noruega-Iraque": { "casa": 4, "fora": 1 },
-    "França-Noruega": { "casa": null, "fora": null },
-    "Senegal-Iraque": { "casa": null, "fora": null },
+    "França-Noruega": { "casa": 1, "fora": 4 },
+    "Senegal-Iraque": { "casa": 5, "fora": 0 },
     "França-Iraque": { "casa": 3, "fora": 0 },
     "Senegal-Noruega": { "casa": 2, "fora": 3 }
   }
