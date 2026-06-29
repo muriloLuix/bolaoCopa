@@ -474,64 +474,32 @@ function initRankingAnimations() {
   });
 }
 
-function initPixPopup() {
-  const popup = document.getElementById("pix-popup");
+function initPixBanner() {
   const chaveEl = document.getElementById("pix-chave");
   const copiarBtn = document.getElementById("pix-copiar");
-  if (!popup) return;
+  if (!copiarBtn) return;
 
   const chavePix = chaveEl?.textContent?.trim() || "06419831903";
+  const labelPadrao = "Copiar PIX";
 
-  function abrirPopup() {
-    popup.hidden = false;
-    document.body.classList.add("pix-popup-aberto");
-
-    const card = document.getElementById("pix-popup-card");
-    if (motionOk() && card) {
-      anime({
-        targets: card,
-        scale: [0.85, 1.05, 1],
-        duration: 500,
-        easing: "easeOutElastic(1, .6)"
-      });
+  copiarBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(chavePix);
+      copiarBtn.textContent = "Copiado!";
+      setTimeout(() => {
+        copiarBtn.textContent = labelPadrao;
+      }, 2000);
+    } catch {
+      copiarBtn.textContent = "06419831903";
+      setTimeout(() => {
+        copiarBtn.textContent = labelPadrao;
+      }, 3000);
     }
-  }
-
-  function fecharPopup() {
-    popup.hidden = true;
-    document.body.classList.remove("pix-popup-aberto");
-  }
-
-  popup.querySelectorAll("[data-fechar-pix]").forEach((el) => {
-    el.addEventListener("click", fecharPopup);
   });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !popup.hidden) fecharPopup();
-  });
-
-  if (copiarBtn) {
-    copiarBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(chavePix);
-        copiarBtn.textContent = "COPIADO! AGORA S\u00D3 FALTA PAGAR";
-        setTimeout(() => {
-          copiarBtn.textContent = "\uD83D\uDCB6 COPIAR PIX AGORA (CORRE)";
-        }, 2000);
-      } catch {
-        copiarBtn.textContent = "Copie manualmente acima";
-        setTimeout(() => {
-          copiarBtn.textContent = "\uD83D\uDCB6 COPIAR PIX AGORA (CORRE)";
-        }, 2000);
-      }
-    });
-  }
-
-  abrirPopup();
 }
 
 async function init() {
-  initPixPopup();
+  initPixBanner();
   initTabs();
 
   try {
