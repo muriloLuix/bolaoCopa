@@ -1,23 +1,13 @@
 const participantes = [
-  "Luiz", "Murilo", "Cuca", "Rodrigo", "Vitor",
-  "M. Opis", "Matheus", "Ademilson", "Rennan", "Gustavo", "Bull\u00E9", "Alessandro"
+  "Luiz", "Murilo", "Cuca", "Rodrigo", "Matheus", "Ademilson", "Gustavo"
 ];
 
 function palpites(casa, fora) {
-  return {
-    Luiz: { casa: casa[0], fora: fora[0] },
-    Murilo: { casa: casa[1], fora: fora[1] },
-    Cuca: { casa: casa[2], fora: fora[2] },
-    Rodrigo: { casa: casa[3], fora: fora[3] },
-    Vitor: { casa: casa[4], fora: fora[4] },
-    "M. Opis": { casa: casa[5], fora: fora[5] },
-    Matheus: { casa: casa[6], fora: fora[6] },
-    Ademilson: { casa: casa[7], fora: fora[7] },
-    Rennan: { casa: casa[8], fora: fora[8] },
-    Gustavo: { casa: casa[9], fora: fora[9] },
-    "Bull\u00E9": { casa: casa[10], fora: fora[10] },
-    Alessandro: { casa: casa[11], fora: fora[11] }
-  };
+  const p = {};
+  participantes.forEach((nome, i) => {
+    p[nome] = { casa: casa[i], fora: fora[i] };
+  });
+  return p;
 }
 
 function palpitesVazios() {
@@ -60,49 +50,70 @@ const chaves = {
         timeFora: "Paraguai",
         data: "2026-06-29",
         horario: "17h30",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [1, 6, 2, 3, 3, 4, 3],
+          [0, 0, 0, 0, 0, 0, 0]
+        )
       },
       {
         timeCasa: "Pa\u00EDses Baixos",
         timeFora: "Marrocos",
         data: "2026-06-29",
         horario: "22h",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [2, 2, 2, 2, 3, 2, 1],
+          [1, 2, 2, 1, 1, 1, 1]
+        )
       },
       {
         timeCasa: "Fran\u00E7a",
         timeFora: "Su\u00E9cia",
         data: "2026-06-30",
         horario: "18h",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [2, 4, 2, 3, 2, 3, 3],
+          [0, 1, 0, 0, 0, 0, 0]
+        )
       },
       {
         timeCasa: "B\u00E9lgica",
         timeFora: "Senegal",
         data: "2026-07-01",
         horario: "17h",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [0, 1, 1, 0, 2, 3, 1],
+          [1, 3, 2, 2, 0, 2, 2]
+        )
       },
       {
         timeCasa: "Estados Unidos",
         timeFora: "B\u00F3snia e Herzegovina",
         data: "2026-07-01",
         horario: "21h",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [1, 2, 2, 2, 2, 1, 1],
+          [1, 1, 1, 0, 1, 0, 0]
+        )
       },
       {
         timeCasa: "Espanha",
         timeFora: "\u00C1ustria",
         data: "2026-07-02",
         horario: "16h",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [3, 4, 1, 1, 3, 2, 3],
+          [0, 0, 0, 0, 0, 0, 0]
+        )
       },
       {
         timeCasa: "Portugal",
         timeFora: "Cro\u00E1cia",
         data: "2026-07-02",
         horario: "20h",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [1, 2, 1, 1, 2, 2, 2],
+          [0, 1, 0, 2, 1, 1, 2]
+        )
       }
     ],
     oitavas: [
@@ -186,56 +197,80 @@ const chaves = {
         timeFora: "Jap\u00E3o",
         data: "2026-06-29",
         horario: "14h",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [2, 3, 1, 1, 2, 3, 2],
+          [1, 1, 2, 0, 1, 1, 0]
+        )
       },
       {
         timeCasa: "Costa do Marfim",
         timeFora: "Noruega",
         data: "2026-06-30",
         horario: "14h",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [0, 2, 1, 3, 1, 0, 1],
+          [2, 4, 3, 0, 2, 3, 2]
+        )
       },
       {
         timeCasa: "M\u00E9xico",
         timeFora: "Equador",
         data: "2026-06-30",
         horario: "22h",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [0, 1, 2, 2, 1, 2, 1],
+          [0, 3, 1, 1, 0, 1, 2]
+        )
       },
       {
         timeCasa: "Inglaterra",
         timeFora: "RD Congo",
         data: "2026-07-01",
         horario: "13h",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [1, 4, 3, 1, 2, 4, 3],
+          [0, 1, 1, 0, 0, 0, 0]
+        )
       },
       {
         timeCasa: "Su\u00ED\u00E7a",
         timeFora: "Arg\u00E9lia",
         data: "2026-07-03",
         horario: "00h",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [0, 2, 2, 0, 2, 1, 2],
+          [0, 0, 1, 1, 0, 0, 1]
+        )
       },
       {
         timeCasa: "Austr\u00E1lia",
         timeFora: "Egito",
         data: "2026-07-03",
         horario: "15h",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [0, 0, 1, 1, 1, 2, 1],
+          [1, 1, 1, 0, 3, 1, 2]
+        )
       },
       {
         timeCasa: "Argentina",
         timeFora: "Cabo Verde",
         data: "2026-07-03",
         horario: "19h",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [2, 4, 1, 2, 4, 4, 3],
+          [0, 0, 1, 0, 0, 0, 1]
+        )
       },
       {
         timeCasa: "Col\u00F4mbia",
         timeFora: "Gana",
         data: "2026-07-03",
         horario: "22h30",
-        palpites: palpitesVazios()
+        palpites: palpites(
+          [1, 3, 2, 3, 2, 1, 2],
+          [0, 2, 1, 2, 0, 1, 1]
+        )
       }
     ],
     oitavas: [
