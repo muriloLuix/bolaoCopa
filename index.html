@@ -33,6 +33,24 @@
       <section id="panel-eliminados" class="panel" role="tabpanel"></section>
    </main>
 
+   <div id="pix-popup" class="pix-popup" role="dialog" aria-modal="true" aria-labelledby="pix-popup-titulo">
+      <div class="pix-popup-backdrop" data-fechar-pix></div>
+      <div class="pix-popup-card" id="pix-popup-card">
+         <div class="pix-popup-sirene" aria-hidden="true">&#128680;</div>
+         <p class="pix-popup-alerta">&#9888;&#65039; ALERTA DE INADIMPL&#202;NCIA &#9888;&#65039;</p>
+         <h2 id="pix-popup-titulo" class="pix-popup-titulo">CAD&#202; O PIX, MEU FI?</h2>
+         <p class="pix-popup-sub">Sem os <strong>R$ 15</strong>, seu palpite vira enfeite de geladeira.<br>O Luiz j&#225; anotou seu nome num caderninho suspeito.</p>
+         <div class="pix-popup-hero">
+            <span class="pix-popup-hero-label">PIX LUIZ</span>
+            <code id="pix-chave" class="pix-popup-hero-chave">06419831903</code>
+            <span class="pix-popup-hero-valor">R$ 15</span>
+         </div>
+         <p class="pix-popup-ameaca">&#128064; Estamos de olho. Principalmente no ranking.</p>
+         <button type="button" class="pix-popup-copiar" id="pix-copiar">&#128176; COPIAR PIX AGORA (CORRE)</button>
+         <button type="button" class="pix-popup-fechar" data-fechar-pix>J&#225; paguei, pode relaxar o Luiz</button>
+      </div>
+   </div>
+
    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
    <script src="data.js"></script>
    <script src="script.js"></script>
