@@ -1169,85 +1169,373 @@ body {
   font-weight: 800;
 }
 
-/* Responsive */
+/* Responsive — apenas telas ≤ 600px (desktop permanece igual) */
 @media (max-width: 600px) {
   :root {
-    --header-body-h: 100px;
-    --regra-banner-h: 56px;
-    --pix-banner-h: 80px;
+    --header-body-h: 88px;
+    --regra-banner-h: 52px;
+    --pix-banner-h: 92px;
   }
 
+  /* Header e banners */
   .regra-banner-texto {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     text-align: left;
     justify-content: flex-start;
+    padding: 6px 12px;
+    gap: 3px 8px;
   }
 
   .regra-banner-alerta {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
+    display: block;
+    width: 100%;
+  }
+
+  .regra-banner-detalhe {
+    font-size: 0.65rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .pix-banner-row {
+    padding: 6px 12px 0;
+    gap: 6px;
   }
 
   .pix-banner-msg {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
+    flex: 1 1 100%;
+    order: 2;
+  }
+
+  .pix-banner-sirene {
+    order: 1;
+  }
+
+  .pix-banner-alerta {
+    font-size: 0.82rem;
+    display: block;
+  }
+
+  .pix-banner-copiar {
+    order: 3;
+    width: 100%;
+    padding: 8px 12px;
+    margin-top: 2px;
   }
 
   .pix-banner-sub {
-    font-size: 0.65rem;
+    font-size: 0.62rem;
     text-align: left;
+    padding: 2px 12px 6px;
+    line-height: 1.3;
+  }
+
+  .header-inner {
+    padding: 10px 12px;
   }
 
   .header-title {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
   }
 
   .header-meta {
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  /* Layout principal */
+  .main {
+    padding: calc(var(--header-h) + 10px) 12px 36px;
+  }
+
+  /* Abas em grade — sem rolagem horizontal */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+    overflow-x: visible;
+    padding: 4px;
+  }
+
+  .tab {
+    min-width: 0;
+    padding: 9px 6px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+
+  .tab[data-tab="chaveamento"] {
+    grid-column: 1 / -1;
+  }
+
+  /* Cards de jogos */
+  .fase-section + .fase-section {
+    margin-top: 22px;
+  }
+
+  .fase-titulo {
+    font-size: 0.72rem;
+    margin-bottom: 10px;
   }
 
   .jogo-summary {
     flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .jogo-summary-main {
+    flex-direction: column;
     align-items: flex-start;
+    gap: 6px;
+    width: 100%;
   }
 
   .jogo-times {
-    font-size: 0.85rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .time-info {
+    max-width: 100%;
+  }
+
+  .time-info span:last-child {
+    word-break: break-word;
+    line-height: 1.2;
+  }
+
+  .jogo-vs {
+    flex-shrink: 0;
+  }
+
+  .placar-display {
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+    flex-wrap: wrap;
+    text-align: center;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+
+  .placar-display--ok strong {
+    font-size: 0.95rem;
   }
 
   .flag {
     width: 20px;
     height: 15px;
+    flex-shrink: 0;
+  }
+
+  .flag-placeholder {
+    width: 20px;
+    height: 15px;
+  }
+
+  /* Tabela de palpites — 1ª coluna fixa ao rolar */
+  .palpites-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -12px;
+    padding: 0 12px;
   }
 
   .palpites-table {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
+    min-width: 320px;
   }
 
   .palpites-table th,
   .palpites-table td {
-    padding: 6px 6px;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+
+  .palpites-table th:first-child,
+  .palpites-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 72px;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06);
+  }
+
+  .palpites-table th:first-child {
+    background: #fafbfa;
+  }
+
+  .palpites-table td:first-child {
+    background: #fff;
+  }
+
+  .palpites-table tr.hit-exact td:first-child {
+    background: var(--hit-exact);
+  }
+
+  .palpites-table tr.hit-result td:first-child {
+    background: var(--hit-result);
+  }
+
+  /* Classificação */
+  .ranking-table {
+    font-size: 0.82rem;
+  }
+
+  .ranking-table th,
+  .ranking-table td {
+    padding: 10px 10px;
+  }
+
+  .ranking-table td:first-child {
+    word-break: break-word;
+    line-height: 1.35;
+  }
+
+  .ranking-table td:last-child {
+    font-size: 0.92rem;
+    white-space: nowrap;
+    padding-left: 6px;
+    padding-right: 8px;
+  }
+
+  .posicao {
+    width: 24px;
+  }
+
+  .leader-badge,
+  .rank-tag {
+    display: block;
+    margin: 3px 0 0;
+    width: fit-content;
+  }
+
+  /* Eliminados */
+  .eliminado-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px;
+  }
+
+  .eliminado-meta {
+    font-size: 0.78rem;
+    word-break: break-word;
+    line-height: 1.35;
+  }
+
+  /* Chaveamento — encaixa na tela via escala (só mobile) */
+  #panel-chaveamento {
+    width: auto;
+    max-width: none;
+    margin-left: 0;
+    padding: 0;
+  }
+
+  .chaveamento-header {
+    padding: 4px 2px;
   }
 
   .chaveamento-titulo {
-    font-size: 1.1rem;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
   }
 
-  #panel-chaveamento {
-    padding: 0 12px;
+  .chaveamento-sub {
+    font-size: 0.72rem;
+    line-height: 1.35;
+    padding: 0 4px;
+  }
+
+  .bracket-chave {
+    padding: 14px 8px 16px;
+    border-radius: 12px;
+  }
+
+  .bracket-scroll {
+    overflow: hidden;
   }
 
   .bracket-board--unificado {
-    min-height: 660px;
+    width: 1180px;
+    max-width: none;
+    min-height: 720px;
+    transform-origin: top center;
+  }
+
+  .bracket-fase-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.04em;
   }
 
   .bracket-team {
     font-size: 0.66rem;
-    padding: 5px 6px;
-    grid-template-columns: 20px minmax(0, 1fr) auto;
+    padding: 5px 5px;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    min-height: 30px;
   }
 
   .bracket-flag {
-    width: 20px;
-    height: 14px;
+    width: 18px;
+    height: 12px;
+  }
+
+  .bracket-center-titulo {
+    font-size: 0.65rem;
+    padding: 5px 6px;
+  }
+
+  .bracket-trophy {
+    font-size: 1.6rem;
+  }
+
+  .bracket-placar {
+    font-size: 0.58rem;
+    padding: 2px 4px;
+  }
+
+  .erro-carregamento {
+    font-size: 0.85rem;
+    padding: 14px 12px;
+  }
+}
+
+/* Telas muito pequenas */
+@media (max-width: 380px) {
+  :root {
+    --header-body-h: 96px;
+    --regra-banner-h: 58px;
+    --pix-banner-h: 98px;
+  }
+
+  .tab {
+    font-size: 0.68rem;
+    padding: 8px 4px;
+  }
+
+  .jogo-times {
+    font-size: 0.78rem;
+  }
+
+  .palpites-table {
+    font-size: 0.68rem;
+    min-width: 280px;
+  }
+
+  .ranking-table {
+    font-size: 0.78rem;
+  }
+
+  .ranking-table th,
+  .ranking-table td {
+    padding: 8px 8px;
   }
 }

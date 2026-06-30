@@ -492,6 +492,8 @@ function renderChaveamento() {
         </div>
       </article>
     </div>`;
+
+  ajustarLayoutMobile();
 }
 
 function coletarEliminados() {
@@ -636,6 +638,10 @@ function initTabs() {
       if (target === "ranking") {
         initRankingAnimations();
       }
+
+      if (target === "chaveamento") {
+        requestAnimationFrame(ajustarLayoutMobile);
+      }
     });
   });
 }
@@ -710,9 +716,44 @@ function initPixBanner() {
   });
 }
 
+function isMobileView() {
+  return window.matchMedia("(max-width: 600px)").matches;
+}
+
+function ajustarLayoutMobile() {
+  const panel = document.getElementById("panel-chaveamento");
+  if (!panel) return;
+
+  const scroll = panel.querySelector(".bracket-scroll");
+  const board = panel.querySelector(".bracket-board--unificado");
+  if (!scroll || !board) return;
+
+  board.style.transform = "";
+  scroll.style.height = "";
+
+  if (!isMobileView() || !panel.classList.contains("active")) return;
+
+  requestAnimationFrame(() => {
+    const available = scroll.clientWidth;
+    const needed = board.offsetWidth;
+    if (needed > available && available > 0) {
+      const scale = available / needed;
+      board.style.transform = `scale(${scale})`;
+      board.style.transformOrigin = "top center";
+      scroll.style.height = `${board.offsetHeight * scale}px`;
+    }
+  });
+}
+
+function initMobileLayout() {
+  window.addEventListener("resize", ajustarLayoutMobile);
+  window.matchMedia("(max-width: 600px)").addEventListener("change", ajustarLayoutMobile);
+}
+
 async function init() {
   initPixBanner();
   initTabs();
+  initMobileLayout();
 
   try {
     const resultados = await carregarResultados();
