@@ -1,8 +1,8 @@
 {
   "A": {
     "África do Sul-Canadá": { "casa": 0, "fora": 1 },
-    "Alemanha-Paraguai": null,
-    "Países Baixos-Marrocos": null,
+    "Alemanha-Paraguai": { "casa": 1, "fora": 1, "vencedor": "Paraguai" },
+    "Países Baixos-Marrocos": { "casa": 1, "fora": 1, "vencedor": "Marrocos" },
     "França-Suécia": null,
     "Bélgica-Senegal": null,
     "Estados Unidos-Bósnia e Herzegovina": null,
@@ -17,7 +17,7 @@
     "semifinais-0": null
   },
   "B": {
-    "Brasil-Japão": null,
+    "Brasil-Japão": { "casa": 2, "fora": 1 },
     "Costa do Marfim-Noruega": null,
     "México-Equador": null,
     "Inglaterra-RD Congo": null,

@@ -54,12 +54,35 @@ function aplicarResultados(resultados) {
         const r = resultados[chaveId]?.[key];
         if (r && placarPreenchido(r)) {
           jogo.placarReal = { casa: r.casa, fora: r.fora };
+          jogo.vencedorPenaltis = r.vencedor || null;
         } else {
           jogo.placarReal = null;
+          jogo.vencedorPenaltis = null;
         }
       });
     });
   });
+}
+
+function resultadoClassificacao(timeCasa, timeFora, placarReal, vencedorPenaltis) {
+  if (!placarPreenchido(placarReal) || !timeCasa || !timeFora) return null;
+
+  const { casa, fora } = placarReal;
+  if (casa > fora) {
+    return { vencedor: timeCasa, perdedor: timeFora, penaltis: false };
+  }
+  if (casa < fora) {
+    return { vencedor: timeFora, perdedor: timeCasa, penaltis: false };
+  }
+  if (vencedorPenaltis) {
+    if (vencedorPenaltis !== timeCasa && vencedorPenaltis !== timeFora) return { empate: true };
+    return {
+      vencedor: vencedorPenaltis,
+      perdedor: vencedorPenaltis === timeCasa ? timeFora : timeCasa,
+      penaltis: true
+    };
+  }
+  return { empate: true };
 }
 
 function resultado(casa, fora) {
@@ -120,10 +143,18 @@ function jogoAberto(key, temResultado) {
 
 function renderPlacar(jogo) {
   if (placarPreenchido(jogo.placarReal)) {
+    const classif = resultadoClassificacao(
+      jogo.timeCasa,
+      jogo.timeFora,
+      jogo.placarReal,
+      jogo.vencedorPenaltis
+    );
+    const penaltis = classif?.penaltis ? ' <span class="placar-penaltis">(p\u00EAn.)</span>' : "";
+
     return `
       <div class="placar-display placar-display--ok">
         <span class="placar-label">Placar:</span>
-        <strong>${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora}</strong>
+        <strong>${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora}</strong>${penaltis}
       </div>`;
   }
   return `<div class="placar-display placar-display--pendente">\uD83D\uDD1C A definir</div>`;
@@ -299,14 +330,15 @@ function analisarJogoBracket(jogo, casaOverride, foraOverride) {
   let res = null;
 
   if (placarPreenchido(jogo.placarReal) && casa && fora) {
-    const { casa: gCasa, fora: gFora } = jogo.placarReal;
-    if (gCasa === gFora) {
-      res = { empate: true };
-    } else {
+    const classif = resultadoClassificacao(casa, fora, jogo.placarReal, jogo.vencedorPenaltis);
+    if (classif?.vencedor) {
       res = {
-        vencedor: gCasa > gFora ? casa : fora,
-        perdedor: gCasa > gFora ? fora : casa
+        vencedor: classif.vencedor,
+        perdedor: classif.perdedor,
+        penaltis: classif.penaltis
       };
+    } else if (classif?.empate) {
+      res = { empate: true };
     }
   }
 
@@ -314,7 +346,8 @@ function analisarJogoBracket(jogo, casaOverride, foraOverride) {
     casa,
     fora,
     res,
-    placar: placarPreenchido(jogo.placarReal) ? jogo.placarReal : null
+    placar: placarPreenchido(jogo.placarReal) ? jogo.placarReal : null,
+    penaltis: res?.penaltis || false
   };
 }
 
@@ -374,10 +407,10 @@ function renderBracketTime(nome, status, gol) {
 }
 
 function renderBracketDupla(estado, tipo) {
-  const { casa, fora, res, placar } = estado;
+  const { casa, fora, res, placar, penaltis } = estado;
   const tipoClass = tipo ? ` bracket-dupla--${tipo}` : "";
   const placarHtml = placar
-    ? `<div class="bracket-placar">${placar.casa} \u00D7 ${placar.fora}</div>`
+    ? `<div class="bracket-placar">${placar.casa} \u00D7 ${placar.fora}${penaltis ? " (p\u00EAn.)" : ""}</div>`
     : "";
 
   return `
@@ -470,18 +503,24 @@ function coletarEliminados() {
       chaves[chaveId][fase].forEach((jogo) => {
         if (!jogo.timeCasa || !jogo.timeFora || !placarPreenchido(jogo.placarReal)) return;
 
-        const { casa, fora } = jogo.placarReal;
-        if (casa === fora) return;
+        const classif = resultadoClassificacao(
+          jogo.timeCasa,
+          jogo.timeFora,
+          jogo.placarReal,
+          jogo.vencedorPenaltis
+        );
+        if (!classif?.vencedor) return;
 
-        const perdedor = casa > fora ? jogo.timeFora : jogo.timeCasa;
-        const vencedor = casa > fora ? jogo.timeCasa : jogo.timeFora;
+        const placarStr = classif.penaltis
+          ? `${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora} (p\u00EAn.)`
+          : `${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora}`;
 
         eliminados.push({
-          time: perdedor,
+          time: classif.perdedor,
           chaveId,
           fase: faseTitulo[fase],
-          adversario: vencedor,
-          placar: `${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora}`,
+          adversario: classif.vencedor,
+          placar: placarStr,
           ordem: jogoTimestamp(jogo)
         });
       });

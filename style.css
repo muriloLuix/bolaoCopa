@@ -504,6 +504,12 @@ body {
   color: var(--green-dark);
 }
 
+.placar-penaltis {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
 .placar-display--pendente {
   border-color: #f0d9a8;
   background: #fff8ee;
