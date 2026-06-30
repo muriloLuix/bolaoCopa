@@ -46,16 +46,6 @@ const chaves = {
         palpites: palpitesVazios()
       },
       {
-        timeCasa: "Alemanha",
-        timeFora: "Paraguai",
-        data: "2026-06-29",
-        horario: "17h30",
-        palpites: palpites(
-          [1, 6, 2, 3, 3, 4, 3, 3],
-          [0, 0, 0, 0, 0, 0, 1, 0]
-        )
-      },
-      {
         timeCasa: "Pa\u00EDses Baixos",
         timeFora: "Marrocos",
         data: "2026-06-29",
@@ -63,6 +53,16 @@ const chaves = {
         palpites: palpites(
           [2, 2, 2, 2, 3, 2, 2, 1],
           [1, 2, 2, 1, 1, 1, 1, 1]
+        )
+      },
+      {
+        timeCasa: "Alemanha",
+        timeFora: "Paraguai",
+        data: "2026-06-29",
+        horario: "17h30",
+        palpites: palpites(
+          [1, 6, 2, 3, 3, 4, 3, 3],
+          [0, 0, 0, 0, 0, 0, 1, 0]
         )
       },
       {
@@ -243,6 +243,16 @@ const chaves = {
         )
       },
       {
+        timeCasa: "Col\u00F4mbia",
+        timeFora: "Gana",
+        data: "2026-07-03",
+        horario: "22h30",
+        palpites: palpites(
+          [1, 3, 2, 3, 2, 1, 3, 2],
+          [0, 2, 1, 2, 0, 1, 1, 1]
+        )
+      },
+      {
         timeCasa: "Austr\u00E1lia",
         timeFora: "Egito",
         data: "2026-07-03",
@@ -260,16 +270,6 @@ const chaves = {
         palpites: palpites(
           [2, 4, 1, 2, 4, 4, 4, 3],
           [0, 0, 1, 0, 0, 0, 0, 1]
-        )
-      },
-      {
-        timeCasa: "Col\u00F4mbia",
-        timeFora: "Gana",
-        data: "2026-07-03",
-        horario: "22h30",
-        palpites: palpites(
-          [1, 3, 2, 3, 2, 1, 3, 2],
-          [0, 2, 1, 2, 0, 1, 1, 1]
         )
       }
     ],
