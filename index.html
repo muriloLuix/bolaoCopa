@@ -2,48 +2,51 @@
 <html lang="pt-BR">
 <head>
    <meta charset="UTF-8">
-   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+   <meta name="theme-color" content="#145e2c">
    <title>Bol&#227;o Copa 2026</title>
    <link rel="icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/26bd.svg" type="image/svg+xml">
    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-   <header class="header">
-      <div class="regra-banner" role="note" aria-label="Regra do tempo regulamentar">
-         <p class="regra-banner-texto">
-            <span class="regra-banner-icone" aria-hidden="true">&#9201;&#65039;</span>
-            <span class="regra-banner-alerta">S&#211; VALE O TEMPO REGULAMENTAR (90 MIN)!</span>
-            <span class="regra-banner-detalhe">Prorroga&#231;&#227;o e p&#234;naltis n&#227;o contam &mdash; o placar oficial &#233; s&#243; dos 90 minutos.</span>
-         </p>
-      </div>
-      <div class="pix-banner">
-         <div class="pix-banner-row">
-            <span class="pix-banner-sirene" aria-hidden="true">&#128680;</span>
-            <p class="pix-banner-msg">
-               <span class="pix-banner-alerta">CAD&#202; O PIX?!</span>
-               <span class="pix-banner-dados">PIX LUIZ <strong id="pix-chave">06419831903</strong> &mdash; <em class="pix-banner-valor">R$ 15</em></span>
+   <header class="header" id="site-header">
+      <div class="header-alerts" id="header-alerts">
+         <div class="regra-banner" role="note" aria-label="Regra do tempo regulamentar">
+            <p class="regra-banner-texto">
+               <span class="regra-banner-icone" aria-hidden="true">&#9201;&#65039;</span>
+               <span class="regra-banner-alerta">S&#211; VALE O TEMPO REGULAMENTAR (90 MIN)!</span>
+               <span class="regra-banner-detalhe">Prorroga&#231;&#227;o e p&#234;naltis n&#227;o contam &mdash; s&#243; os 90 min.</span>
             </p>
-            <button type="button" class="pix-banner-copiar" id="pix-copiar">Copiar PIX</button>
          </div>
-         <p class="pix-banner-sub">Sem os R$ 15 o palpite &#233; s&#243; enfeite &mdash; o Luiz t&#225; de olho &#128064;</p>
+         <div class="pix-banner">
+            <div class="pix-banner-row">
+               <span class="pix-banner-sirene" aria-hidden="true">&#128680;</span>
+               <p class="pix-banner-msg">
+                  <span class="pix-banner-alerta">CAD&#202; O PIX?!</span>
+                  <span class="pix-banner-dados">LUIZ <strong id="pix-chave">06419831903</strong> &mdash; <em class="pix-banner-valor">R$ 15</em></span>
+               </p>
+               <button type="button" class="pix-banner-copiar" id="pix-copiar" aria-label="Copiar chave PIX">Copiar</button>
+            </div>
+            <p class="pix-banner-sub">Sem os R$ 15 o palpite &#233; s&#243; enfeite &#128064;</p>
+         </div>
       </div>
       <div class="header-inner">
          <h1 class="header-title">Bol&#227;o Copa 2026</h1>
          <div class="header-meta">
-            <span class="header-rule">Placar exato = 3 pts | Vencedor = 1 pt</span>
-            <span class="header-prize">Pr&#234;mio: <strong>R$ 120,00</strong></span>
-            <span class="header-count">8 participantes</span>
+            <span class="header-chip header-chip--rule">3 pts exato &middot; 1 pt vencedor</span>
+            <span class="header-chip header-chip--prize">Pr&#234;mio <strong>R$ 120</strong></span>
+            <span class="header-chip">8 jogadores</span>
          </div>
       </div>
    </header>
 
    <main class="main">
-      <nav class="tabs" role="tablist">
+      <nav class="tabs tabs--top" role="tablist" aria-label="Navega&#231;&#227;o principal">
          <button class="tab active" data-tab="A" role="tab" aria-selected="true">Chave A</button>
          <button class="tab" data-tab="B" role="tab" aria-selected="false">Chave B</button>
-         <button class="tab" data-tab="ranking" role="tab" aria-selected="false">Classifica&#231;&#227;o</button>
+         <button class="tab" data-tab="ranking" role="tab" aria-selected="false">Ranking</button>
          <button class="tab" data-tab="eliminados" role="tab" aria-selected="false">Eliminados</button>
-         <button class="tab" data-tab="chaveamento" role="tab" aria-selected="false">Chaveamento</button>
+         <button class="tab" data-tab="chaveamento" role="tab" aria-selected="false">Chave</button>
       </nav>
 
       <section id="panel-A" class="panel active" role="tabpanel"></section>
@@ -52,6 +55,29 @@
       <section id="panel-eliminados" class="panel" role="tabpanel"></section>
       <section id="panel-chaveamento" class="panel" role="tabpanel"></section>
    </main>
+
+   <nav class="tabs tabs--bottom" role="tablist" aria-label="Navega&#231;&#227;o inferior" hidden>
+      <button class="tab active" data-tab="A" role="tab" aria-selected="true" aria-label="Chave A">
+         <span class="tab-icon" aria-hidden="true">A</span>
+         <span class="tab-label">Chave A</span>
+      </button>
+      <button class="tab" data-tab="B" role="tab" aria-selected="false" aria-label="Chave B">
+         <span class="tab-icon" aria-hidden="true">B</span>
+         <span class="tab-label">Chave B</span>
+      </button>
+      <button class="tab" data-tab="ranking" role="tab" aria-selected="false" aria-label="Ranking">
+         <span class="tab-icon" aria-hidden="true">&#127942;</span>
+         <span class="tab-label">Ranking</span>
+      </button>
+      <button class="tab" data-tab="eliminados" role="tab" aria-selected="false" aria-label="Eliminados">
+         <span class="tab-icon" aria-hidden="true">&#10060;</span>
+         <span class="tab-label">Fora</span>
+      </button>
+      <button class="tab" data-tab="chaveamento" role="tab" aria-selected="false" aria-label="Chaveamento">
+         <span class="tab-icon" aria-hidden="true">&#9917;</span>
+         <span class="tab-label">Chave</span>
+      </button>
+   </nav>
 
    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
    <script src="data.js"></script>

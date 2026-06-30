@@ -257,6 +257,32 @@ function renderJogoCard(jogo, chaveId, fase, index) {
         ${renderPlacar(jogo)}
       </summary>
       <div class="jogo-body">
+        <div class="palpites-mobile" aria-label="Palpites dos participantes">
+          ${participantes
+            .map((p) => {
+              const palpite = jogo.palpites[p];
+              const pts = temResultado ? calcularPontos(palpite, jogo.placarReal) : null;
+              let cls = "palpite-card";
+              if (pts === 3) cls += " palpite-card--exact";
+              else if (pts === 1) cls += " palpite-card--result";
+
+              const palpiteStr =
+                palpite && palpite.casa !== null && palpite.fora !== null
+                  ? `${palpite.casa} \u00D7 ${palpite.fora}`
+                  : "\u2014";
+
+              const ptsStr =
+                pts === 3 ? "+3 exato" : pts === 1 ? "+1 acerto" : pts === 0 ? "0 pts" : "\u2014";
+
+              return `
+                <div class="${cls}">
+                  <span class="palpite-card-nome">${p}</span>
+                  <span class="palpite-card-placar">${palpiteStr}</span>
+                  <span class="palpite-card-pts">${ptsStr}</span>
+                </div>`;
+            })
+            .join("")}
+        </div>
         <div class="palpites-table-wrap">
           <table class="palpites-table">
             <thead>
@@ -431,6 +457,72 @@ function renderBracketCol(matches, faseLabel, side, tier) {
     </div>`;
 }
 
+function renderBracketMatchMobile(estado) {
+  const { casa, fora, res, placar, penaltis } = estado;
+  const placarHtml = placar
+    ? `<span class="bm-placar">${placar.casa} \u00D7 ${placar.fora}${penaltis ? " (p\u00EAn.)" : ""}</span>`
+    : `<span class="bm-placar bm-placar--tbd">A definir</span>`;
+
+  const renderLinha = (nome, gol) => {
+    const status = statusTimeBracket(nome, res);
+    const golHtml = gol !== null ? `<span class="bm-gol">${gol}</span>` : "";
+    return `
+      <div class="bm-team bm-team--${status}">
+        ${flagImgBracket(nome)}
+        <span class="bm-nome">${nome || "A definir"}</span>
+        ${golHtml}
+      </div>`;
+  };
+
+  return `
+    <div class="bm-match${placar ? " bm-match--ok" : ""}">
+      ${renderLinha(casa, placar ? placar.casa : null)}
+      ${renderLinha(fora, placar ? placar.fora : null)}
+      ${placarHtml}
+    </div>`;
+}
+
+function renderBracketFaseMobile(titulo, matches) {
+  const cards = matches.map((m) => renderBracketMatchMobile(m)).join("");
+  return `
+    <section class="bm-fase">
+      <h3 class="bm-fase-titulo">${titulo}</h3>
+      <div class="bm-fase-jogos">${cards}</div>
+    </section>`;
+}
+
+function renderChaveMobile(chaveId, estado) {
+  return `
+    <article class="bm-chave" aria-label="Chave ${chaveId}">
+      <h3 class="bm-chave-titulo">Chave ${chaveId}</h3>
+      ${renderBracketFaseMobile("16 avos de final", estado.avos)}
+      ${renderBracketFaseMobile("Oitavas de final", estado.oitavas)}
+      ${renderBracketFaseMobile("Quartas de final", estado.quartas)}
+      ${renderBracketFaseMobile("Semifinal", estado.semi)}
+    </article>`;
+}
+
+function renderChaveamentoMobile(estadoA, estadoB, final, terceiro, campeao) {
+  const campeaoHtml = campeao
+    ? `<p class="bm-campeao">${flagImgBracket(campeao)} <strong>${campeao}</strong></p>`
+    : "";
+
+  return `
+    <div class="bracket-mobile">
+      ${renderChaveMobile("A", estadoA)}
+      <section class="bm-fase bm-fase--destaque">
+        <h3 class="bm-fase-titulo bm-fase-titulo--final">Final</h3>
+        ${renderBracketMatchMobile(final)}
+        ${campeaoHtml}
+      </section>
+      <section class="bm-fase">
+        <h3 class="bm-fase-titulo">3\u00BA lugar</h3>
+        ${renderBracketMatchMobile(terceiro)}
+      </section>
+      ${renderChaveMobile("B", estadoB)}
+    </div>`;
+}
+
 function renderBracketCenter(final, terceiro, campeao) {
   const campeaoHtml = campeao
     ? `<p class="bracket-campeao">${flagImgBracket(campeao)}<strong>${campeao}</strong></p>`
@@ -476,7 +568,10 @@ function renderChaveamento() {
         <h2 class="chaveamento-titulo">Caminho at\u00E9 a final</h2>
         <p class="chaveamento-sub">Vencedores e eliminados conforme o placar dos 90 minutos</p>
       </header>
-      <article class="bracket-chave" aria-label="Chaveamento da Copa">
+      <div class="bracket-view bracket-view--mobile">
+        ${renderChaveamentoMobile(estadoA, estadoB, final, terceiro, campeao)}
+      </div>
+      <article class="bracket-chave bracket-view bracket-view--desktop" aria-label="Chaveamento da Copa">
         <div class="bracket-scroll">
           <div class="bracket-board bracket-board--unificado">
             ${renderBracketCol(estadoA.avos, "16 avos", "left", 8)}
@@ -492,8 +587,6 @@ function renderChaveamento() {
         </div>
       </article>
     </div>`;
-
-  ajustarLayoutMobile();
 }
 
 function coletarEliminados() {
@@ -622,27 +715,26 @@ function initTabs() {
   const tabs = document.querySelectorAll(".tab");
   const panels = document.querySelectorAll(".panel");
 
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const target = tab.dataset.tab;
+  function ativarTab(tab) {
+    const target = tab.dataset.tab;
 
-      tabs.forEach((t) => {
-        t.classList.toggle("active", t === tab);
-        t.setAttribute("aria-selected", t === tab ? "true" : "false");
-      });
-
-      panels.forEach((p) => {
-        p.classList.toggle("active", p.id === `panel-${target}`);
-      });
-
-      if (target === "ranking") {
-        initRankingAnimations();
-      }
-
-      if (target === "chaveamento") {
-        requestAnimationFrame(ajustarLayoutMobile);
-      }
+    tabs.forEach((t) => {
+      const ativo = t.dataset.tab === target;
+      t.classList.toggle("active", ativo);
+      t.setAttribute("aria-selected", ativo ? "true" : "false");
     });
+
+    panels.forEach((p) => {
+      p.classList.toggle("active", p.id === `panel-${target}`);
+    });
+
+    if (target === "ranking") {
+      initRankingAnimations();
+    }
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => ativarTab(tab));
   });
 }
 
@@ -698,7 +790,7 @@ function initPixBanner() {
   if (!copiarBtn) return;
 
   const chavePix = chaveEl?.textContent?.trim() || "06419831903";
-  const labelPadrao = "Copiar PIX";
+  const labelPadrao = "Copiar";
 
   copiarBtn.addEventListener("click", async () => {
     try {
@@ -716,38 +808,30 @@ function initPixBanner() {
   });
 }
 
-function isMobileView() {
-  return window.matchMedia("(max-width: 600px)").matches;
-}
-
-function ajustarLayoutMobile() {
-  const panel = document.getElementById("panel-chaveamento");
-  if (!panel) return;
-
-  const scroll = panel.querySelector(".bracket-scroll");
-  const board = panel.querySelector(".bracket-board--unificado");
-  if (!scroll || !board) return;
-
-  board.style.transform = "";
-  scroll.style.height = "";
-
-  if (!isMobileView() || !panel.classList.contains("active")) return;
-
-  requestAnimationFrame(() => {
-    const available = scroll.clientWidth;
-    const needed = board.offsetWidth;
-    if (needed > available && available > 0) {
-      const scale = available / needed;
-      board.style.transform = `scale(${scale})`;
-      board.style.transformOrigin = "top center";
-      scroll.style.height = `${board.offsetHeight * scale}px`;
-    }
-  });
+function syncHeaderHeight() {
+  const header = document.getElementById("site-header");
+  if (!header) return;
+  document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
 }
 
 function initMobileLayout() {
-  window.addEventListener("resize", ajustarLayoutMobile);
-  window.matchMedia("(max-width: 600px)").addEventListener("change", ajustarLayoutMobile);
+  const bottomNav = document.querySelector(".tabs--bottom");
+  const mq = window.matchMedia("(max-width: 640px)");
+
+  function applyMobileNav() {
+    if (bottomNav) {
+      bottomNav.hidden = !mq.matches;
+    }
+    syncHeaderHeight();
+  }
+
+  applyMobileNav();
+  window.addEventListener("resize", syncHeaderHeight);
+  mq.addEventListener("change", applyMobileNav);
+
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(syncHeaderHeight);
+  }
 }
 
 async function init() {
@@ -763,6 +847,7 @@ async function init() {
     renderRanking();
     renderEliminados();
     renderChaveamento();
+    syncHeaderHeight();
   } catch (err) {
     console.error(err);
     renderErro("N\u00E3o foi poss\u00EDvel carregar resultados.json. Use um servidor local (npx serve .) ou acesse pelo deploy na Vercel.");
