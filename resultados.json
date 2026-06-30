@@ -18,7 +18,7 @@
   },
   "B": {
     "Brasil-Japão": { "casa": 2, "fora": 1 },
-    "Costa do Marfim-Noruega": null,
+    "Costa do Marfim-Noruega": { "casa": 1, "fora": 2 },
     "México-Equador": null,
     "Inglaterra-RD Congo": null,
     "Suíça-Argélia": null,
