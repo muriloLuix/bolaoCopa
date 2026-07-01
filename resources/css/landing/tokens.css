@@ -1,0 +1,133 @@
+/* ==========================================================================
+   Pitaquinho — Design System: Tokens
+   Fonte única de verdade para cor, tipografia, espaçamento, raios, sombras,
+   z-index, containers e breakpoints. Nada de valores hardcoded fora daqui.
+   ========================================================================== */
+
+:root {
+  /* --- Paleta base ------------------------------------------------------- */
+  --green-900: #073b2f; /* verde escuro principal (superfícies escuras) */
+  --green-800: #0a4d3c;
+  --green-700: #0c5f49;
+  --green-600: #00995a; /* hover de ações primárias */
+  --green-500: #00b86b; /* verde vibrante — ações primárias */
+  --green-400: #20e68a; /* neon controlado — destaques pontuais */
+  --green-100: #d6f7e6; /* superfície verde clara */
+  --green-50:  #eafbf2;
+
+  --gold-600: #f0b13a;
+  --gold-500: #ffc857; /* dourado — top 3, premiação, destaques */
+  --gold-100: #fff3d6;
+
+  --red-600:  #dc2626;
+  --red-500:  #ef4444; /* SOMENTE alertas/erros */
+  --red-100:  #fee2e2;
+
+  --white:    #ffffff;
+  --bg-light: #f4fbf7; /* fundo claro padrão */
+  --bg-dark:  #031b16; /* fundo escuro padrão */
+
+  /* --- Neutros / superfícies / bordas ------------------------------------ */
+  --text:        #10231f; /* texto principal */
+  --text-muted:  #64748b; /* texto secundário */
+  --text-invert: #eafbf2; /* texto sobre fundo escuro */
+  --text-invert-muted: #9dc8b8;
+
+  --surface:      #ffffff; /* card padrão */
+  --surface-2:    #f4fbf7; /* superfície sutil */
+  --surface-3:    #e8f4ee; /* superfície elevada clara */
+  --surface-dark: #0a2b23; /* card sobre fundo escuro */
+  --surface-dark-2: #0f3a2f;
+
+  --border:        #dcebe4; /* borda padrão clara */
+  --border-strong: #c3ddd1;
+  --border-dark:   rgba(255, 255, 255, 0.10); /* borda sobre fundo escuro */
+
+  /* --- Estados semânticos (aliases) -------------------------------------- */
+  --primary:        var(--green-500);
+  --primary-hover:  var(--green-600);
+  --primary-contrast: var(--white);
+  --accent:         var(--gold-500);
+  --danger:         var(--red-500);
+  --focus-ring:     rgba(0, 184, 107, 0.45);
+
+  /* --- Tipografia -------------------------------------------------------- */
+  --font-title: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-body:  "Inter", "Segoe UI", system-ui, sans-serif;
+
+  /* Escala tipográfica (fluida onde faz sentido) */
+  --fs-display: clamp(2.5rem, 1.6rem + 4vw, 4rem);   /* hero */
+  --fs-h1:      clamp(2rem, 1.4rem + 2.6vw, 3rem);
+  --fs-h2:      clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
+  --fs-h3:      clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem);
+  --fs-lg:      1.125rem;
+  --fs-body:    1rem;
+  --fs-sm:      0.875rem;
+  --fs-caption: 0.75rem;
+
+  --fw-regular:  400;
+  --fw-medium:   500;
+  --fw-semibold: 600;
+  --fw-bold:     700;
+  --fw-extra:    800;
+
+  --lh-tight:   1.15;
+  --lh-heading: 1.25;
+  --lh-body:    1.6;
+
+  --tracking-tight: -0.02em;
+  --tracking-wide:   0.04em;
+
+  /* --- Espaçamento (escala 4/8) ----------------------------------------- */
+  --space-1: 0.25rem;  /* 4  */
+  --space-2: 0.5rem;   /* 8  */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.5rem;   /* 24 */
+  --space-6: 2rem;     /* 32 */
+  --space-7: 3rem;     /* 48 */
+  --space-8: 4rem;     /* 64 */
+  --space-9: 6rem;     /* 96 */
+
+  /* --- Raios ------------------------------------------------------------- */
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   18px;
+  --radius-xl:   28px;
+  --radius-pill: 999px;
+
+  /* --- Sombras / elevação ----------------------------------------------- */
+  --shadow-xs: 0 1px 2px rgba(7, 59, 47, 0.06);
+  --shadow-sm: 0 2px 8px rgba(7, 59, 47, 0.08);
+  --shadow-md: 0 8px 24px rgba(7, 59, 47, 0.10);
+  --shadow-lg: 0 18px 48px rgba(7, 59, 47, 0.14);
+  --shadow-glow: 0 8px 32px rgba(0, 184, 107, 0.28);
+
+  /* --- Containers / layout ---------------------------------------------- */
+  --container:     1200px;
+  --container-narrow: 780px;
+  --header-h:      72px;
+
+  /* --- Motion ------------------------------------------------------------ */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.15s;
+  --dur:      0.25s;
+  --dur-slow: 0.4s;
+
+  /* --- z-index ----------------------------------------------------------- */
+  --z-header:  100;
+  --z-overlay: 200;
+  --z-modal:   300;
+  --z-toast:   400;
+}
+
+/* Breakpoints de referência (usados nos @media dos outros arquivos):
+   sm 480px · md 768px · lg 1024px · xl 1200px */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01ms;
+    --dur: 0.01ms;
+    --dur-slow: 0.01ms;
+  }
+}

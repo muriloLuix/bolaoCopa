@@ -1,0 +1,10 @@
+/*
+ | Bundle CSS da LANDING (index) — ordem de cascata preservada exatamente como no
+ | index.html legado: tokens -> base -> components -> layout -> landing.
+ | Font Awesome e Google Fonts continuam via <link> CDN no <head> do Blade.
+ */
+@import './landing/tokens.css';
+@import './landing/base.css';
+@import './landing/components.css';
+@import './landing/layout.css';
+@import './landing/landing.css';
