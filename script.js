@@ -1,6 +1,9 @@
 const estadoAbertura = {};
 let placarFinal = null;
 let placarTerceiro = null;
+let resultadosAnteriores = null;
+
+const INTERVALO_ATUALIZACAO_MS = 30000;
 
 const FASES = [
   { id: "avos16", titulo: "16 avos de final" },
@@ -131,7 +134,7 @@ function flagImg(nome) {
 
 function renderTime(nome) {
   if (!nome) {
-    return `<span class="time-info time-info--tbd"><span class="flag-placeholder" aria-hidden="true">\uD83D\uDEE1\uFE0F</span><span>A definir</span></span>`;
+    return `<span class="time-info time-info--tbd">${faIcon("shield", "flag-placeholder")}<span>A definir</span></span>`;
   }
   return `<span class="time-info">${flagImg(nome)}<span>${nome}</span></span>`;
 }
@@ -157,7 +160,7 @@ function renderPlacar(jogo) {
         <strong>${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora}</strong>${penaltis}
       </div>`;
   }
-  return `<div class="placar-display placar-display--pendente">\uD83D\uDD1C A definir</div>`;
+  return `<div class="placar-display placar-display--pendente">${faIcon("clock", "placar-icone")} A definir</div>`;
 }
 
 function parseHorario(horario) {
@@ -242,7 +245,7 @@ function renderJogoCard(jogo, chaveId, fase, index) {
   return `
     <details class="jogo-card ${temResultado ? "jogo-card--finalizado" : "jogo-card--pendente"}" data-key="${key}"${aberto ? " open" : ""}>
       <summary class="jogo-summary">
-        <span class="jogo-chevron" aria-hidden="true">\u25B6</span>
+        <span class="jogo-chevron" aria-hidden="true">${faIcon("chevron-right")}</span>
         <div class="jogo-summary-main">
           <div class="jogo-match">
             <div class="jogo-times">
@@ -326,10 +329,10 @@ function rankMood(index, total) {
   return "rank-serious";
 }
 
-function rankMoodEmoji(index, total, isLeader) {
+function rankMoodIcon(index, total, isLeader) {
   if (isLeader) return "";
-  if (index < 3) return '<span class="mood-emoji mood-emoji--happy" aria-hidden="true">\uD83D\uDE04</span>';
-  if (index >= total - 4) return '<span class="mood-emoji mood-emoji--sad" aria-hidden="true">\uD83D\uDE2D</span>';
+  if (index < 3) return `<span class="mood-icon mood-icon--happy">${faIcon("face-smile")}</span>`;
+  if (index >= total - 4) return `<span class="mood-icon mood-icon--sad">${faIcon("face-frown")}</span>`;
   return "";
 }
 
@@ -412,7 +415,7 @@ function statusTimeBracket(nome, res) {
 
 function flagImgBracket(nome) {
   if (!nome) {
-    return '<span class="bracket-flag bracket-flag--ph" aria-hidden="true">\uD83D\uDEE1\uFE0F</span>';
+    return `<span class="bracket-flag bracket-flag--ph">${faIcon("shield")}</span>`;
   }
   const code = bandeiraMap[nome] || "un";
   return `<img class="bracket-flag" src="https://flagcdn.com/${code}.svg" alt="" loading="lazy">`;
@@ -537,7 +540,7 @@ function renderBracketCenter(final, terceiro, campeao) {
         </div>
         ${campeaoHtml}
       </section>
-      <div class="bracket-trophy" aria-hidden="true">\uD83C\uDFC6</div>
+      <div class="bracket-trophy" aria-hidden="true">${faIcon("trophy")}</div>
       <section class="bracket-center-block bracket-center-block--terceiro" aria-label="Disputa de terceiro lugar">
         <h4 class="bracket-center-titulo bracket-center-titulo--terceiro">3\u00BA lugar</h4>
         <div class="bracket-match-wrap bracket-match-wrap--terceiro">
@@ -672,8 +675,8 @@ function renderRanking() {
         isWorst ? "rank-sad--worst" : ""
       ].filter(Boolean).join(" ");
 
-      const trophy = isLeader ? '<span class="trophy leader-trophy" aria-hidden="true">\uD83C\uDFC6</span>' : "";
-      const emoji = rankMoodEmoji(i, total, isLeader);
+      const trophy = isLeader ? `<span class="trophy leader-trophy">${faIcon("trophy")}</span>` : "";
+      const moodIcon = rankMoodIcon(i, total, isLeader);
       const nome = rankNomeHtml(item, i, total, isLeader);
 
       const pontos = isLeader
@@ -686,7 +689,7 @@ function renderRanking() {
 
       return `
         <tr class="${rowClass}" data-rank="${i}">
-          <td><span class="posicao${isLeader ? " leader-pos" : ""}">${i + 1}\u00BA</span>${emoji}${trophy}${nome}</td>
+          <td><span class="posicao${isLeader ? " leader-pos" : ""}">${i + 1}\u00BA</span>${moodIcon}${trophy}${nome}</td>
           <td>${pontos}</td>
         </tr>`;
     })
@@ -707,13 +710,21 @@ function renderRanking() {
 
 function renderErro(msg) {
   document.querySelectorAll("#panel-A, #panel-B").forEach((p) => {
-    p.innerHTML = `<p class="erro-carregamento">${msg}</p>`;
+    p.innerHTML = `
+      <div class="estado-vazio estado-vazio--erro">
+        ${faIcon("circle-exclamation", "estado-vazio-icone")}
+        <p>${msg}</p>
+      </div>`;
   });
+  BolaoAlert.error("Erro ao carregar", msg);
 }
 
 function initTabs() {
-  const tabs = document.querySelectorAll(".tab");
-  const panels = document.querySelectorAll(".panel");
+  const wcView = document.getElementById("view-wc");
+  if (!wcView) return;
+
+  const tabs = wcView.querySelectorAll(".tab");
+  const panels = wcView.querySelectorAll(".panel");
 
   function ativarTab(tab) {
     const target = tab.dataset.tab;
@@ -752,7 +763,7 @@ function initRankingAnimations() {
   const panel = document.getElementById("panel-ranking");
   if (!panel) return;
 
-  anime.remove(panel.querySelectorAll(".ranking-table tbody tr, .leader-trophy, .mood-emoji--sad"));
+  anime.remove(panel.querySelectorAll(".ranking-table tbody tr, .leader-trophy, .mood-icon--sad"));
 
   const rows = panel.querySelectorAll(".ranking-table tbody tr");
   anime({
@@ -774,7 +785,7 @@ function initRankingAnimations() {
     });
   }
 
-  panel.querySelectorAll(".mood-emoji--sad").forEach((el) => {
+  panel.querySelectorAll(".mood-icon--sad").forEach((el) => {
     loopAnime({
       targets: el,
       translateY: [0, 2],
@@ -790,22 +801,68 @@ function initPixBanner() {
   if (!copiarBtn) return;
 
   const chavePix = chaveEl?.textContent?.trim() || "06419831903";
-  const labelPadrao = "Copiar";
 
   copiarBtn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(chavePix);
-      copiarBtn.textContent = "Copiado!";
-      setTimeout(() => {
-        copiarBtn.textContent = labelPadrao;
-      }, 2000);
+      BolaoAlert.toast("Chave PIX copiada!", "success");
     } catch {
-      copiarBtn.textContent = "06419831903";
-      setTimeout(() => {
-        copiarBtn.textContent = labelPadrao;
-      }, 3000);
+      BolaoAlert.warning("Não foi possível copiar", `Chave: ${chavePix}`);
     }
   });
+}
+
+function snapshotResultados(resultados) {
+  return JSON.stringify(resultados);
+}
+
+function obterTabAtiva() {
+  const panel = document.querySelector("#view-wc .panel.active");
+  return panel?.id?.replace("panel-", "") || "A";
+}
+
+function renderizarTudo() {
+  renderChave("A");
+  renderChave("B");
+  renderRanking();
+  renderEliminados();
+  renderChaveamento();
+  syncHeaderHeight();
+
+  if (obterTabAtiva() === "ranking") {
+    initRankingAnimations();
+  }
+}
+
+function mostrarAvisoAtualizacao() {
+  BolaoAlert.toast("Resultados atualizados", "info");
+}
+
+async function atualizarResultados(mostrarAviso = false) {
+  try {
+    const resultados = await carregarResultados();
+    const snap = snapshotResultados(resultados);
+    if (snap === resultadosAnteriores) return false;
+
+    resultadosAnteriores = snap;
+    aplicarResultados(resultados);
+    renderizarTudo();
+    if (mostrarAviso) mostrarAvisoAtualizacao();
+    return true;
+  } catch (err) {
+    console.warn("Falha ao atualizar resultados:", err);
+    return false;
+  }
+}
+
+function initAtualizacaoAutomatica() {
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) atualizarResultados(true);
+  });
+
+  setInterval(() => {
+    if (!document.hidden) atualizarResultados(true);
+  }, INTERVALO_ATUALIZACAO_MS);
 }
 
 function syncHeaderHeight() {
@@ -835,19 +892,17 @@ function initMobileLayout() {
 }
 
 async function init() {
+  initCompetitionNav();
   initPixBanner();
   initTabs();
   initMobileLayout();
 
   try {
     const resultados = await carregarResultados();
+    resultadosAnteriores = snapshotResultados(resultados);
     aplicarResultados(resultados);
-    renderChave("A");
-    renderChave("B");
-    renderRanking();
-    renderEliminados();
-    renderChaveamento();
-    syncHeaderHeight();
+    renderizarTudo();
+    initAtualizacaoAutomatica();
   } catch (err) {
     console.error(err);
     renderErro("N\u00E3o foi poss\u00EDvel carregar resultados.json. Use um servidor local (npx serve .) ou acesse pelo deploy na Vercel.");

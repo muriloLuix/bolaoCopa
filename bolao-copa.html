@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+   <meta name="theme-color" content="#047857">
+   <title>Bol&#227;o Copa 2026</title>
+   <link rel="icon" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/svgs/solid/futbol.svg" type="image/svg+xml">
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+   <link rel="stylesheet" href="style.css">
+</head>
+<body>
+   <div class="app-shell">
+      <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+      <aside id="sidebar" class="sidebar" aria-label="Competi&#231;&#245;es"></aside>
+
+      <div class="app-main">
+         <header class="header" id="site-header">
+            <div class="header-toolbar">
+               <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="Abrir menu de competi&#231;&#245;es" aria-expanded="false" aria-controls="sidebar">
+                  <i class="fa-solid fa-bars" aria-hidden="true"></i>
+               </button>
+            </div>
+            <div class="header-alerts" id="header-alerts">
+               <div class="regra-banner" role="note" aria-label="Regra do tempo regulamentar">
+                  <p class="regra-banner-texto">
+                     <span class="regra-banner-icone" aria-hidden="true"><i class="fa-solid fa-clock"></i></span>
+                     <span class="regra-banner-alerta">S&#211; VALE O TEMPO REGULAMENTAR (90 MIN)!</span>
+                     <span class="regra-banner-detalhe">Prorroga&#231;&#227;o e p&#234;naltis n&#227;o contam &mdash; s&#243; os 90 min.</span>
+                  </p>
+               </div>
+               <div class="pix-banner">
+                  <div class="pix-banner-row">
+                     <span class="pix-banner-sirene" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
+                     <p class="pix-banner-msg">
+                        <span class="pix-banner-alerta">CAD&#202; O PIX?!</span>
+                        <span class="pix-banner-dados">LUIZ <strong id="pix-chave">06419831903</strong> &mdash; <em class="pix-banner-valor">R$ 15</em></span>
+                     </p>
+                     <button type="button" class="pix-banner-copiar" id="pix-copiar" aria-label="Copiar chave PIX">
+                        <i class="fa-regular fa-copy" aria-hidden="true"></i> Copiar
+                     </button>
+                  </div>
+                  <p class="pix-banner-sub"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Sem os R$ 15 o palpite &#233; s&#243; enfeite</p>
+               </div>
+            </div>
+            <div class="header-inner">
+               <h1 class="header-title">Bol&#227;o Copa 2026</h1>
+               <div class="header-meta">
+                  <span class="header-chip header-chip--rule"><i class="fa-solid fa-bullseye" aria-hidden="true"></i> 3 pts exato &middot; 1 pt vencedor</span>
+                  <span class="header-chip header-chip--prize"><i class="fa-solid fa-trophy" aria-hidden="true"></i> Pr&#234;mio <strong>R$ 120</strong></span>
+                  <span class="header-chip"><i class="fa-solid fa-users" aria-hidden="true"></i> 8 jogadores</span>
+               </div>
+            </div>
+         </header>
+
+         <div id="competition-views">
+            <div id="view-wc" class="competition-view">
+               <main class="main">
+                  <nav class="tabs tabs--top" role="tablist" aria-label="Navega&#231;&#227;o principal">
+                     <button class="tab active" data-tab="A" role="tab" aria-selected="true">Chave A</button>
+                     <button class="tab" data-tab="B" role="tab" aria-selected="false">Chave B</button>
+                     <button class="tab" data-tab="ranking" role="tab" aria-selected="false">Ranking</button>
+                     <button class="tab" data-tab="eliminados" role="tab" aria-selected="false">Eliminados</button>
+                     <button class="tab" data-tab="chaveamento" role="tab" aria-selected="false">Chave</button>
+                  </nav>
+
+                  <section id="panel-A" class="panel active" role="tabpanel"></section>
+                  <section id="panel-B" class="panel" role="tabpanel"></section>
+                  <section id="panel-ranking" class="panel" role="tabpanel"></section>
+                  <section id="panel-eliminados" class="panel" role="tabpanel"></section>
+                  <section id="panel-chaveamento" class="panel" role="tabpanel"></section>
+               </main>
+
+               <nav class="tabs tabs--bottom" role="tablist" aria-label="Navega&#231;&#227;o inferior" hidden>
+                  <button class="tab active" data-tab="A" role="tab" aria-selected="true" aria-label="Chave A">
+                     <span class="tab-icon" aria-hidden="true">A</span>
+                     <span class="tab-label">Chave A</span>
+                  </button>
+                  <button class="tab" data-tab="B" role="tab" aria-selected="false" aria-label="Chave B">
+                     <span class="tab-icon" aria-hidden="true">B</span>
+                     <span class="tab-label">Chave B</span>
+                  </button>
+                  <button class="tab" data-tab="ranking" role="tab" aria-selected="false" aria-label="Ranking">
+                     <span class="tab-icon" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span>
+                     <span class="tab-label">Ranking</span>
+                  </button>
+                  <button class="tab" data-tab="eliminados" role="tab" aria-selected="false" aria-label="Eliminados">
+                     <span class="tab-icon" aria-hidden="true"><i class="fa-solid fa-ban"></i></span>
+                     <span class="tab-label">Fora</span>
+                  </button>
+                  <button class="tab" data-tab="chaveamento" role="tab" aria-selected="false" aria-label="Chaveamento">
+                     <span class="tab-icon" aria-hidden="true"><i class="fa-solid fa-sitemap"></i></span>
+                     <span class="tab-label">Chave</span>
+                  </button>
+               </nav>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+   <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+   <script src="alerts.js"></script>
+   <script src="data.js"></script>
+   <script src="competitions.js"></script>
+   <script src="api-football-data.js"></script>
+   <script src="competitions-ui.js"></script>
+   <script src="script.js"></script>
+</body>
+</html>
+
