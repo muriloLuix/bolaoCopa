@@ -1,5 +1,6 @@
 /*
- | Bundle CSS do BOLÃO (bolao-copa) — o style.css legado monolítico, sem alterações.
- | Font Awesome, Google Fonts e SweetAlert2 CSS continuam via <link> CDN no <head>.
+ | Bundle CSS do BOLÃO (bolao-copa) — tokens Pitaquinho + legado + refinamento visual.
  */
+@import './landing/tokens.css';
 @import './legacy-bolao.css';
+@import './bolao/shell.css';

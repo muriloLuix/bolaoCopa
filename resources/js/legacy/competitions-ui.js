@@ -1,5 +1,7 @@
 let competicaoAtual = "wc";
 
+const SIDEBAR_STORAGE_KEY = "pitaquinho-bolao-sidebar";
+
 function renderSidebar() {
   const sidebar = document.getElementById("sidebar");
   if (!sidebar) return;
@@ -10,36 +12,47 @@ function renderSidebar() {
   const item = (c) => `
     <button
       type="button"
-      class="sidebar-item${competicaoAtual === c.id ? " sidebar-item--active" : ""}"
+      class="sidebar-item${competicaoAtual === c.id ? " sidebar-item--active" : ""}${c.ativo ? "" : " sidebar-item--soon"}"
       data-competition="${c.id}"
+      title="${c.nome}"
       aria-current="${competicaoAtual === c.id ? "page" : "false"}"
       style="--comp-cor: ${c.cor}"
     >
       <span class="sidebar-item-icon">${faIcon(c.icon)}</span>
-      <span class="sidebar-item-text">
+      <span class="sidebar-item-body">
         <span class="sidebar-item-nome">${c.nome}</span>
-        <span class="sidebar-item-regiao">${c.regiao}</span>
+        <span class="sidebar-item-meta">${c.regiao}</span>
       </span>
-      ${c.ativo ? '<span class="sidebar-badge sidebar-badge--live">Ao vivo</span>' : '<span class="sidebar-badge sidebar-badge--soon">Em breve</span>'}
+      ${c.ativo ? '<span class="sidebar-live-dot" title="Em andamento" aria-hidden="true"></span>' : ""}
     </button>`;
 
   sidebar.innerHTML = `
-    <a class="sidebar-brand" href="/" title="Voltar ao Pitaquinho" style="color: inherit; text-decoration: none;">
-      <span class="sidebar-brand-icon">${faIcon("futbol")}</span>
-      <div class="sidebar-brand-text">
-        <strong>Pitaquinho</strong>
-        <span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar ao início</span>
-      </div>
-    </a>
+    <div class="sidebar-head">
+      <a class="sidebar-brand" href="/" title="Voltar ao Pitaquinho">
+        <span class="sidebar-brand-icon sidebar-brand-icon--logo">
+          <img src="/images/logoPitaquinho.png" alt="" width="32" height="32" decoding="async">
+        </span>
+        <span class="sidebar-brand-copy">
+          <strong>Pitaquinho</strong>
+          <span>Início</span>
+        </span>
+      </a>
+      <button type="button" class="sidebar-collapse" id="sidebar-collapse" aria-controls="sidebar" aria-expanded="true" aria-label="Minimizar menu">
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+      </button>
+    </div>
     <nav class="sidebar-nav" aria-label="Competições">
-      ${ativas.length ? `<p class="sidebar-section">Em andamento</p>${ativas.map(item).join("")}` : ""}
-      <p class="sidebar-section">Futuras integrações</p>
-      ${futuras.map(item).join("")}
+      ${ativas.length ? `<p class="sidebar-section">Competição ativa</p>${ativas.map(item).join("")}` : ""}
+      ${futuras.length ? `<p class="sidebar-section">Em breve</p>${futuras.map(item).join("")}` : ""}
     </nav>
     <footer class="sidebar-footer">
-      <p>Dados via <a href="https://footballdata.io/documentation" target="_blank" rel="noopener noreferrer">Footballdata.io</a></p>
-      <p class="sidebar-footer-meta">${FOOTBALLDATA.rateLimit}</p>
+      <a href="https://footballdata.io/documentation" target="_blank" rel="noopener noreferrer" class="sidebar-footer-link" title="Footballdata.io">
+        <i class="fa-solid fa-database" aria-hidden="true"></i>
+        <span class="sidebar-footer-text">Footballdata.io</span>
+      </a>
     </footer>`;
+
+  atualizarBotaoSidebar();
 }
 
 function renderPlaceholder(comp) {
@@ -123,21 +136,18 @@ function criarViewsPlaceholder() {
 function atualizarHeader(comp) {
   const header = document.getElementById("site-header");
   const title = document.querySelector(".header-title");
-  const meta = document.querySelector(".header-meta");
-  const alerts = document.getElementById("header-alerts");
+  const stats = document.querySelector(".header-stats");
 
   if (comp.id === "wc") {
     if (header) header.style.background = "";
     if (title) title.textContent = "Bolão Copa 2026";
-    if (meta) meta.hidden = false;
-    if (alerts) alerts.hidden = false;
-    document.title = "Bolão Copa 2026";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#047857");
+    if (stats) stats.hidden = false;
+    document.title = "Bolão Copa 2026 — Pitaquinho";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#073b2f");
   } else {
     if (header) header.style.background = comp.cor;
     if (title) title.textContent = comp.nome;
-    if (meta) meta.hidden = true;
-    if (alerts) alerts.hidden = true;
+    if (stats) stats.hidden = true;
     document.title = `${comp.nome} — Pitaquinho`;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", comp.cor);
   }
@@ -163,43 +173,68 @@ function alternarCompeticao(id) {
   }
 
   atualizarHeader(comp);
-  fecharSidebarMobile();
   syncHeaderHeight?.();
 }
 
-function fecharSidebarMobile() {
-  document.body.classList.remove("sidebar-open");
-  const toggle = document.getElementById("sidebar-toggle");
-  if (toggle) toggle.setAttribute("aria-expanded", "false");
+function sidebarEstaMinimizada() {
+  return document.querySelector(".app-shell")?.classList.contains("sidebar-is-collapsed") ?? false;
+}
+
+function atualizarBotaoSidebar() {
+  const btn = document.getElementById("sidebar-collapse");
+  if (!btn) return;
+
+  const minimizada = sidebarEstaMinimizada();
+  btn.setAttribute("aria-expanded", minimizada ? "false" : "true");
+  btn.setAttribute("aria-label", minimizada ? "Expandir menu" : "Minimizar menu");
+}
+
+function alternarSidebarMinimizada() {
+  const shell = document.querySelector(".app-shell");
+  if (!shell) return;
+
+  shell.classList.toggle("sidebar-is-collapsed");
+  try {
+    localStorage.setItem(SIDEBAR_STORAGE_KEY, sidebarEstaMinimizada() ? "minimized" : "expanded");
+  } catch (_) {}
+
+  atualizarBotaoSidebar();
+  syncHeaderHeight?.();
 }
 
 function initCompetitionNav() {
   criarViewsPlaceholder();
   renderSidebar();
 
+  const shell = document.querySelector(".app-shell");
+
+  try {
+    const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+    if (saved === "minimized" || saved === "collapsed") {
+      shell?.classList.add("sidebar-is-collapsed");
+    }
+  } catch (_) {}
+
   document.getElementById("sidebar")?.addEventListener("click", (e) => {
+    if (e.target.closest("#sidebar-collapse")) {
+      alternarSidebarMinimizada();
+      return;
+    }
+
     const btn = e.target.closest("[data-competition]");
     if (!btn) return;
     alternarCompeticao(btn.dataset.competition);
   });
 
-  const toggle = document.getElementById("sidebar-toggle");
-  const overlay = document.getElementById("sidebar-overlay");
-
-  toggle?.addEventListener("click", () => {
-    const aberto = document.body.classList.toggle("sidebar-open");
-    toggle.setAttribute("aria-expanded", aberto ? "true" : "false");
-  });
-
-  overlay?.addEventListener("click", fecharSidebarMobile);
-
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 900) fecharSidebarMobile();
     const bottomNav = document.querySelector(".tabs--bottom");
     if (bottomNav && competicaoAtual === "wc") {
       bottomNav.hidden = !window.matchMedia("(max-width: 640px)").matches;
     }
+    syncHeaderHeight?.();
   });
+
+  atualizarBotaoSidebar();
 }
 
 // [Migração Laravel/Vite] Expõe a função usada pelo script.js do bundle.

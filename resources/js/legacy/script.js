@@ -146,18 +146,10 @@ function jogoAberto(key, temResultado) {
 
 function renderPlacar(jogo) {
   if (placarPreenchido(jogo.placarReal)) {
-    const classif = resultadoClassificacao(
-      jogo.timeCasa,
-      jogo.timeFora,
-      jogo.placarReal,
-      jogo.vencedorPenaltis
-    );
-    const penaltis = classif?.penaltis ? ' <span class="placar-penaltis">(p\u00EAn.)</span>' : "";
-
     return `
       <div class="placar-display placar-display--ok">
         <span class="placar-label">Placar:</span>
-        <strong>${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora}</strong>${penaltis}
+        <strong>${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora}</strong>
       </div>`;
   }
   return `<div class="placar-display placar-display--pendente">${faIcon("clock", "placar-icone")} A definir</div>`;
@@ -436,10 +428,10 @@ function renderBracketTime(nome, status, gol) {
 }
 
 function renderBracketDupla(estado, tipo) {
-  const { casa, fora, res, placar, penaltis } = estado;
+  const { casa, fora, res, placar } = estado;
   const tipoClass = tipo ? ` bracket-dupla--${tipo}` : "";
   const placarHtml = placar
-    ? `<div class="bracket-placar">${placar.casa} \u00D7 ${placar.fora}${penaltis ? " (p\u00EAn.)" : ""}</div>`
+    ? `<div class="bracket-placar">${placar.casa} \u00D7 ${placar.fora}</div>`
     : "";
 
   return `
@@ -461,9 +453,9 @@ function renderBracketCol(matches, faseLabel, side, tier) {
 }
 
 function renderBracketMatchMobile(estado) {
-  const { casa, fora, res, placar, penaltis } = estado;
+  const { casa, fora, res, placar } = estado;
   const placarHtml = placar
-    ? `<span class="bm-placar">${placar.casa} \u00D7 ${placar.fora}${penaltis ? " (p\u00EAn.)" : ""}</span>`
+    ? `<span class="bm-placar">${placar.casa} \u00D7 ${placar.fora}</span>`
     : `<span class="bm-placar bm-placar--tbd">A definir</span>`;
 
   const renderLinha = (nome, gol) => {
@@ -568,8 +560,8 @@ function renderChaveamento() {
   panel.innerHTML = `
     <div class="chaveamento-wrap">
       <header class="chaveamento-header">
-        <h2 class="chaveamento-titulo">Caminho at\u00E9 a final</h2>
-        <p class="chaveamento-sub">Vencedores e eliminados conforme o placar dos 90 minutos</p>
+        <h2 class="chaveamento-titulo">Chaveamento</h2>
+        <p class="chaveamento-sub">Mata-mata unificado — Chaves A e B até a final</p>
       </header>
       <div class="bracket-view bracket-view--mobile">
         ${renderChaveamentoMobile(estadoA, estadoB, final, terceiro, campeao)}
@@ -609,9 +601,7 @@ function coletarEliminados() {
         );
         if (!classif?.vencedor) return;
 
-        const placarStr = classif.penaltis
-          ? `${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora} (p\u00EAn.)`
-          : `${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora}`;
+        const placarStr = `${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora}`;
 
         eliminados.push({
           time: classif.perdedor,
@@ -763,35 +753,16 @@ function initRankingAnimations() {
   const panel = document.getElementById("panel-ranking");
   if (!panel) return;
 
-  anime.remove(panel.querySelectorAll(".ranking-table tbody tr, .leader-trophy, .mood-icon--sad"));
+  anime.remove(panel.querySelectorAll(".ranking-table tbody tr"));
 
   const rows = panel.querySelectorAll(".ranking-table tbody tr");
   anime({
     targets: rows,
     opacity: [0, 1],
-    translateY: [4, 0],
-    delay: anime.stagger(35),
-    duration: 360,
-    easing: "easeOutQuad"
-  });
-
-  const trophy = panel.querySelector(".leader-trophy");
-  if (trophy) {
-    loopAnime({
-      targets: trophy,
-      translateY: [0, -3],
-      duration: 1400,
-      easing: "easeInOutSine"
-    });
-  }
-
-  panel.querySelectorAll(".mood-icon--sad").forEach((el) => {
-    loopAnime({
-      targets: el,
-      translateY: [0, 2],
-      duration: 1500,
-      easing: "easeInOutSine"
-    });
+    translateY: [6, 0],
+    delay: anime.stagger(40),
+    duration: 420,
+    easing: "easeOutCubic"
   });
 }
 

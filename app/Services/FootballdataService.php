@@ -139,6 +139,14 @@ class FootballdataService
                 } elseif ($normV === $this->normalizeTeamName($jogo->jog_time_casa)) {
                     $placar['vencedor'] = $jogo->jog_time_casa;
                 }
+            } elseif (
+                ($placar['casa'] ?? null) === ($placar['fora'] ?? null)
+                && $placar['casa'] !== null
+                && empty($placar['vencedor'])
+                && $jogo->jog_resultado_vencedor
+            ) {
+                // API sem vencedor no empate: mantém o já gravado no banco (sync anterior).
+                $placar['vencedor'] = $jogo->jog_resultado_vencedor;
             }
 
             $mudou = $jogo->jog_resultado_casa !== $placar['casa']
@@ -569,11 +577,16 @@ class FootballdataService
         $finalAway = $this->scoreSide($match, 'away');
 
         if ($finalHome === null || $finalAway === null) {
-            return $this->penaltyWinner($match);
+            return $this->penaltyWinnerFromEnrichedMatch($match);
         }
 
         if ((int) $finalHome === (int) $rtPlacar['casa'] && (int) $finalAway === (int) $rtPlacar['fora']) {
-            return $this->penaltyWinner($match);
+            $winner = $this->penaltyWinner($match);
+            if ($winner) {
+                return $winner;
+            }
+
+            return $this->penaltyWinnerFromEnrichedMatch($match);
         }
 
         return null;
@@ -622,7 +635,7 @@ class FootballdataService
         }
 
         $winnerText = $match['winner_text'] ?? '';
-        if (is_string($winnerText) && $winnerText !== '') {
+        if (is_string($winnerText) && $winnerText !== '' && ! str_contains(Str::lower($winnerText), 'draw')) {
             $home = $this->teamName($match, 'home');
             $away = $this->teamName($match, 'away');
             if (stripos($winnerText, $home) !== false) {
@@ -633,7 +646,128 @@ class FootballdataService
             }
         }
 
+        $matchId = $match['match_id'] ?? $match['id'] ?? null;
+        if ($matchId) {
+            $fromEvents = $this->penaltyWinnerFromEvents((int) $matchId, $match);
+            if ($fromEvents) {
+                return $fromEvents;
+            }
+
+            $fromScore = $this->penaltyWinnerFromScore($match);
+            if ($fromScore) {
+                return $fromScore;
+            }
+        }
+
         return null;
+    }
+
+    /**
+     * Busca detalhes completos da partida e tenta resolver o vencedor do empate.
+     */
+    private function penaltyWinnerFromEnrichedMatch(array $match): ?string
+    {
+        $matchId = $match['match_id'] ?? $match['id'] ?? null;
+        if (! $matchId) {
+            return null;
+        }
+
+        $detailRes = $this->get("matches/{$matchId}");
+        if (! ($detailRes['success'] ?? false)) {
+            return null;
+        }
+
+        $detail = $detailRes['data'] ?? [];
+        if (! is_array($detail)) {
+            return null;
+        }
+
+        $merged = array_replace_recursive($match, $detail);
+
+        $winner = $this->penaltyWinner($merged);
+        if ($winner) {
+            return $winner;
+        }
+
+        $fromScore = $this->penaltyWinnerFromScore($merged);
+        if ($fromScore) {
+            return $fromScore;
+        }
+
+        return $this->penaltyWinnerFromEvents((int) $matchId, $merged);
+    }
+
+    /**
+     * Placar da disputa de pênaltis em campos comuns da API.
+     */
+    private function penaltyWinnerFromScore(array $match): ?string
+    {
+        $score = $match['score'] ?? [];
+        if (! is_array($score)) {
+            return null;
+        }
+
+        $pairs = [
+            ['penalties_home', 'penalties_away'],
+            ['penalty_home', 'penalty_away'],
+            ['shootout_home', 'shootout_away'],
+            ['pen_home', 'pen_away'],
+        ];
+
+        foreach ($pairs as [$homeKey, $awayKey]) {
+            $homePen = $score[$homeKey] ?? null;
+            $awayPen = $score[$awayKey] ?? null;
+            if (is_numeric($homePen) && is_numeric($awayPen) && (int) $homePen !== (int) $awayPen) {
+                return $this->teamName($match, (int) $homePen > (int) $awayPen ? 'home' : 'away');
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Tenta inferir vencedor da disputa de pênaltis pelos eventos da partida.
+     */
+    private function penaltyWinnerFromEvents(int $matchId, array $match): ?string
+    {
+        $events = $this->fetchMatchEvents($matchId);
+        if ($events === null || $events === []) {
+            return null;
+        }
+
+        $homePen = 0;
+        $awayPen = 0;
+
+        foreach ($events as $evento) {
+            $type = Str::lower((string) ($evento['event_type'] ?? $evento['type'] ?? ''));
+            $detail = Str::lower((string) ($evento['detail'] ?? $evento['raw']['type'] ?? ''));
+
+            $isPenaltyEvent = str_contains($type, 'penalt')
+                || str_contains($type, 'shootout')
+                || str_contains($detail, 'penalt')
+                || str_contains($detail, 'shootout');
+
+            if (! $isPenaltyEvent) {
+                continue;
+            }
+
+            $lado = $evento['team_side'] ?? '';
+            $scored = ! str_contains($detail, 'miss') && ! str_contains($type, 'miss');
+
+            if ($lado === 'home' && $scored) {
+                $homePen++;
+            } elseif ($lado === 'away' && $scored) {
+                $awayPen++;
+            }
+        }
+
+        if ($homePen === $awayPen) {
+            return null;
+        }
+
+        $winnerSide = $homePen > $awayPen ? 'home' : 'away';
+
+        return $this->teamName($match, $winnerSide);
     }
 
     private function teamName(array $match, string $side): string

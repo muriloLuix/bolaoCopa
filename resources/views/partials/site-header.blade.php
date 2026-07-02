@@ -3,7 +3,7 @@
     <div class="container site-header__inner">
       <a href="{{ route('home') }}" class="brand" aria-label="Pitaquinho — página inicial">
         @include('partials.brand-mark')
-        Pitaquinho
+        <span class="brand__name">Pitaquinho</span>
       </a>
 
       <nav class="site-nav" id="site-nav" aria-label="Navegação principal">
@@ -49,7 +49,10 @@
         @else
           <a href="{{ route('login') }}" class="btn btn--ghost btn--sm">Entrar</a>
         @endauth
-        <a href="{{ url('/criar-bolao') }}" class="btn btn--primary btn--sm"><i class="fa-solid fa-plus"></i> Criar bolão</a>
+        <a href="{{ url('/criar-bolao') }}" class="btn btn--primary btn--sm">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          <span class="btn__label">Criar bolão</span>
+        </a>
         <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="site-nav">
           <i class="fa-solid fa-bars"></i>
         </button>
