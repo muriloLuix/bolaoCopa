@@ -1,35 +1,32 @@
 /**
- * Catálogo de competições alinhado à API-Football v3.
- * @see https://www.api-football.com/documentation-v3
- * @see https://v3.football.api-sports.io/leagues (IDs numéricos de cada liga/copa)
+ * Catálogo de competições alinhado à Footballdata.io.
+ * @see https://footballdata.io/documentation
  *
- * Cada competição tem um `league` (ID numérico da API-Football) e um `season` de
- * exemplo. A Copa do Mundo 2026 é `league: 1, season: 2026`.
+ * Cada competição tem `leagueId` (ID na Footballdata.io). Descubra em GET /leagues.
+ * Copa do Mundo 2026: configure FOOTBALLDATA_WC_LEAGUE_ID no .env do servidor.
  */
-const API_FOOTBALL = {
-  baseUrl: "https://v3.football.api-sports.io",
-  header: "x-apisports-key",
-  version: "v3",
-  rateLimit: "100 requisições/dia (plano gratuito)"
+const FOOTBALLDATA = {
+  baseUrl: "https://footballdata.io/api/v1",
+  header: "Authorization: Bearer",
+  version: "v1",
+  rateLimit: "cota mensal conforme seu plano (consulte /account/usage)"
 };
 
 const COMPETICOES = [
   {
     id: "wc",
-    league: 1,
-    season: 2026,
+    leagueId: null,
     nome: "Copa do Mundo",
     regiao: "Mundo",
     tipo: "CUP",
     ativo: true,
     icon: "trophy",
     cor: "#047857",
-    descricao: "Bolão da empresa — palpites, ranking e chaveamento em tempo real."
+    descricao: "Bolão da empresa — palpites, ranking e chaveamento com atualização opcional em tempo real."
   },
   {
     id: "cl",
-    league: 2,
-    season: 2025,
+    leagueId: null,
     nome: "Champions League",
     regiao: "Europa",
     tipo: "CUP",
@@ -40,8 +37,7 @@ const COMPETICOES = [
   },
   {
     id: "pl",
-    league: 39,
-    season: 2025,
+    leagueId: null,
     nome: "Premier League",
     regiao: "Inglaterra",
     tipo: "LEAGUE",
@@ -52,8 +48,7 @@ const COMPETICOES = [
   },
   {
     id: "pd",
-    league: 140,
-    season: 2025,
+    leagueId: null,
     nome: "La Liga",
     regiao: "Espanha",
     tipo: "LEAGUE",
@@ -64,8 +59,7 @@ const COMPETICOES = [
   },
   {
     id: "bl1",
-    league: 78,
-    season: 2025,
+    leagueId: null,
     nome: "Bundesliga",
     regiao: "Alemanha",
     tipo: "LEAGUE",
@@ -76,8 +70,7 @@ const COMPETICOES = [
   },
   {
     id: "sa",
-    league: 135,
-    season: 2025,
+    leagueId: null,
     nome: "Serie A",
     regiao: "Itália",
     tipo: "LEAGUE",
@@ -88,8 +81,7 @@ const COMPETICOES = [
   },
   {
     id: "fl1",
-    league: 61,
-    season: 2025,
+    leagueId: null,
     nome: "Ligue 1",
     regiao: "França",
     tipo: "LEAGUE",
@@ -99,45 +91,8 @@ const COMPETICOES = [
     descricao: "Primeira divisão francesa — jogos e classificação."
   },
   {
-    id: "ded",
-    league: 88,
-    season: 2025,
-    nome: "Eredivisie",
-    regiao: "Holanda",
-    tipo: "LEAGUE",
-    ativo: false,
-    icon: "shield-halved",
-    cor: "#c2410c",
-    descricao: "Liga holandesa com fixtures e tabela atualizada."
-  },
-  {
-    id: "ppl",
-    league: 94,
-    season: 2025,
-    nome: "Primeira Liga",
-    regiao: "Portugal",
-    tipo: "LEAGUE",
-    ativo: false,
-    icon: "shield-halved",
-    cor: "#15803d",
-    descricao: "Campeonato português — rodadas e resultados."
-  },
-  {
-    id: "elc",
-    league: 40,
-    season: 2025,
-    nome: "Championship",
-    regiao: "Inglaterra",
-    tipo: "LEAGUE",
-    ativo: false,
-    icon: "layer-group",
-    cor: "#1d4ed8",
-    descricao: "Segunda divisão inglesa com tabela e jogos."
-  },
-  {
     id: "bsa",
-    league: 71,
-    season: 2025,
+    leagueId: null,
     nome: "Brasileirão Série A",
     regiao: "Brasil",
     tipo: "LEAGUE",
@@ -145,18 +100,6 @@ const COMPETICOES = [
     icon: "shield-halved",
     cor: "#16a34a",
     descricao: "Campeonato Brasileiro — calendário e classificação."
-  },
-  {
-    id: "ec",
-    league: 4,
-    season: 2028,
-    nome: "Eurocopa",
-    regiao: "Europa",
-    tipo: "CUP",
-    ativo: false,
-    icon: "trophy",
-    cor: "#1e40af",
-    descricao: "Campeonato Europeu de seleções — fases e eliminatórias."
   }
 ];
 
@@ -165,33 +108,41 @@ const RECURSOS_API = [
     id: "fixtures",
     titulo: "Jogos",
     icon: "calendar-days",
-    endpoint: (comp) => `/fixtures?league=${comp.league}&season=${comp.season}`,
-    filtros: "league, season, date, team, live, status, round",
-    descricao: "Fixtures, placares e status (NS, 1H, HT, 2H, FT, LIVE)."
+    endpoint: (comp) => comp.leagueId ? `/leagues/${comp.leagueId}/matches` : "/fixtures/today",
+    filtros: "league_id, page, limit, date",
+    descricao: "Partidas com placar, status e horários."
   },
   {
     id: "standings",
     titulo: "Classificação",
     icon: "table-list",
-    endpoint: (comp) => `/standings?league=${comp.league}&season=${comp.season}`,
-    filtros: "league, season, team",
+    endpoint: (comp) => comp.leagueId ? `/leagues/${comp.leagueId}/standings` : "/leagues",
+    filtros: "league_id",
     descricao: "Tabela com pontos, vitórias, saldo e posição."
   },
   {
-    id: "teams",
-    titulo: "Times",
-    icon: "users",
-    endpoint: (comp) => `/teams?league=${comp.league}&season=${comp.season}`,
-    filtros: "league, season, id, search, country",
-    descricao: "Times participantes da temporada."
+    id: "live",
+    titulo: "Ao vivo",
+    icon: "satellite-dish",
+    endpoint: () => "/fixtures/live",
+    filtros: "—",
+    descricao: "Partidas em andamento neste momento."
   },
   {
-    id: "leagues",
-    titulo: "Liga",
-    icon: "database",
-    endpoint: (comp) => `/leagues?id=${comp.league}&season=${comp.season}`,
-    filtros: "id, season, country, current, code",
-    descricao: "Metadados, temporadas e cobertura da competição."
+    id: "results",
+    titulo: "Resultados",
+    icon: "futbol",
+    endpoint: () => "/fixtures/results",
+    filtros: "—",
+    descricao: "Últimos jogos finalizados."
+  },
+  {
+    id: "usage",
+    titulo: "Uso da API",
+    icon: "gauge-high",
+    endpoint: () => "/account/usage",
+    filtros: "—",
+    descricao: "Cota consumida do seu plano (requisições/mês)."
   }
 ];
 
@@ -200,11 +151,10 @@ function competicaoPorId(id) {
 }
 
 function endpointUrl(path) {
-  return `${API_FOOTBALL.baseUrl}${path}`;
+  return `${FOOTBALLDATA.baseUrl}${path}`;
 }
 
-// [Migração Laravel/Vite] Expõe as globais para os demais scripts do bundle (landing + bolão).
-window.API_FOOTBALL = API_FOOTBALL;
+window.FOOTBALLDATA = FOOTBALLDATA;
 window.COMPETICOES = COMPETICOES;
 window.RECURSOS_API = RECURSOS_API;
 window.competicaoPorId = competicaoPorId;

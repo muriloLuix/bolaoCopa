@@ -12,6 +12,6 @@
  */
 import './legacy/alerts.js';
 import './legacy/competitions.js';
-import './legacy/api-football.js';
+import './legacy/api-footballdata.js';
 import './legacy/competitions-ui.js';
 import './legacy/script.js';

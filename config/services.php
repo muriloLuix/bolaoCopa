@@ -35,11 +35,14 @@ return [
         ],
     ],
 
-    // API-Football v3 — chave fica SÓ no servidor (nunca no browser). Consumida pelo
-    // proxy App\Http\Controllers\ApiFootballController (rota GET /api/football).
-    'api_football' => [
-        'key' => env('API_FOOTBALL_KEY'),
-        'base_url' => env('API_FOOTBALL_BASE_URL', 'https://v3.football.api-sports.io'),
+    // Footballdata.io — chave fica SÓ no servidor (nunca no browser). Consumida pelo
+    // proxy App\Http\Controllers\FootballdataController (rota GET /api/footballdata/*).
+    'footballdata' => [
+        'key' => env('FOOTBALLDATA_KEY'),
+        'base_url' => env('FOOTBALLDATA_BASE_URL', 'https://footballdata.io/api/v1'),
+        'wc_league_id' => env('FOOTBALLDATA_WC_LEAGUE_ID'),
+        // Token para sync manual em GET /atualizar-api?token=...
+        'sync_secret' => env('FOOTBALLDATA_SYNC_SECRET'),
     ],
 
 ];

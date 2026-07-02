@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\FootballdataService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -12,8 +14,7 @@ use Illuminate\Support\Facades\DB;
  |                    define window.participantes e window.chaves com a MESMA estrutura
  |                    (chaves[A|B].times / .avos16 / .oitavas / .quartas / .semifinais,
  |                    cada jogo com timeCasa, timeFora, data, horario, palpites{nome:{casa,fora}}).
- |  - resultados() => substitui o antigo resultados.json. Devolve o MESMO JSON de placares
- |                    (chaveado por "TimeCasa-TimeFora" ou "fase-index", + final / terceiro-lugar).
+ |  - resultados() => JSON de placares lidos do banco, preenchido pela Footballdata.io.
  |
  | A lógica de pontuação/ranking/chaveamento continua 100% no front (script.js); aqui só
  | trocamos a FONTE dos dados (arquivos estáticos -> banco), sem mudar o formato.
@@ -88,10 +89,32 @@ class BolaoController extends Controller
     }
 
     /**
-     | Antigo resultados.json, agora dinâmico. Mesmo formato consumido por carregarResultados()
-     | em script.js — inclusive a regra de chave (jogoResultadoKey) e as entradas null.
+     | Placares do bolão (formato legado resultados.json). Fonte: banco, alimentado pela API.
+     | Sincroniza com a Footballdata.io no máximo 1x a cada 24h ao ser consultado.
      */
-    public function resultados()
+    public function resultados(FootballdataService $footballdata)
+    {
+        $this->syncSeNecessario($footballdata);
+
+        return response()->json($this->montarResultados(), 200, [], self::JSON_FLAGS);
+    }
+
+    private function syncSeNecessario(FootballdataService $footballdata): void
+    {
+        if (! config('services.footballdata.key')) {
+            return;
+        }
+
+        $cacheKey = 'bolao.ultimo_sync_placares';
+        if (Cache::has($cacheKey)) {
+            return;
+        }
+
+        $footballdata->syncBolaoResults();
+        Cache::put($cacheKey, now()->toIso8601String(), now()->addDay());
+    }
+
+    private function montarResultados(): array
     {
         $jogos = DB::table('jogos')->orderBy('jog_ordem')->get();
 
@@ -101,7 +124,6 @@ class BolaoController extends Controller
             foreach (self::FASES as $fase) {
                 $lista = $jogos->where('jog_chave', $chaveId)->where('jog_fase', $fase)->sortBy('jog_ordem')->values();
                 foreach ($lista as $index => $j) {
-                    // Mesma regra do front: "TimeCasa-TimeFora" quando definidos, senão "fase-index".
                     $key = ($j->jog_time_casa && $j->jog_time_fora) ? "{$j->jog_time_casa}-{$j->jog_time_fora}" : "{$fase}-{$index}";
                     $chaveOut[$key] = $this->placar($j->jog_resultado_casa, $j->jog_resultado_fora, $j->jog_resultado_vencedor);
                 }
@@ -109,14 +131,13 @@ class BolaoController extends Controller
             $out[$chaveId] = $chaveOut;
         }
 
-        // Final e disputa de 3º lugar (não pertencem a uma chave).
         $especiais = DB::table('resultados_especiais')->get()->keyBy('res_tipo');
         foreach (['final' => 'final', 'terceiro-lugar' => 'terceiro-lugar'] as $chaveOutKey => $tipo) {
             $r = $especiais->get($tipo);
             $out[$chaveOutKey] = $r ? $this->placar($r->res_casa, $r->res_fora, $r->res_vencedor) : null;
         }
 
-        return response()->json($out, 200, [], self::JSON_FLAGS);
+        return $out;
     }
 
     /**

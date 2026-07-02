@@ -37,8 +37,8 @@ function renderSidebar() {
       ${futuras.map(item).join("")}
     </nav>
     <footer class="sidebar-footer">
-      <p>Dados via <a href="https://www.api-football.com/" target="_blank" rel="noopener noreferrer">API-Football</a></p>
-      <p class="sidebar-footer-meta">${API_FOOTBALL.rateLimit}</p>
+      <p>Dados via <a href="https://footballdata.io/documentation" target="_blank" rel="noopener noreferrer">Footballdata.io</a></p>
+      <p class="sidebar-footer-meta">${FOOTBALLDATA.rateLimit}</p>
     </footer>`;
 }
 
@@ -64,7 +64,7 @@ function renderPlaceholder(comp) {
         <div class="placeholder-hero-inner">
           <span class="placeholder-hero-icon">${faIcon(comp.icon)}</span>
           <div>
-            <p class="placeholder-hero-kicker">${comp.regiao} \u00B7 ${tipoLabel} \u00B7 <code>league=${comp.league}</code></p>
+            <p class="placeholder-hero-kicker">${comp.regiao} \u00B7 ${tipoLabel}${comp.leagueId ? ` \u00B7 <code>league=${comp.leagueId}</code>` : ""}</p>
             <h2 class="placeholder-hero-titulo">${comp.nome}</h2>
             <p class="placeholder-hero-desc">${comp.descricao}</p>
           </div>
@@ -74,7 +74,7 @@ function renderPlaceholder(comp) {
 
       <section class="placeholder-section" aria-labelledby="preview-${comp.id}">
         <h3 id="preview-${comp.id}" class="placeholder-section-titulo">Prévia do que virá</h3>
-        <p class="placeholder-section-sub">Interface preparada para consumir a API ${API_FOOTBALL.version} — autenticação via header <code>${API_FOOTBALL.header}</code>.</p>
+        <p class="placeholder-section-sub">Interface preparada para consumir a API ${FOOTBALLDATA.version} — autenticação via header <code>${FOOTBALLDATA.header}</code>.</p>
         <div class="preview-grid">
           <article class="preview-card preview-card--disabled">
             <span class="preview-card-icon">${faIcon("calendar-days")}</span>

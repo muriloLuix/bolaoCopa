@@ -47,7 +47,7 @@
 
       <div class="footer-bottom">
         <span>© 2026 Pitaquinho. Feito por quem gosta de futebol.</span>
-        <span>Dados esportivos fornecidos por <a href="https://www.api-football.com/" target="_blank" rel="noopener noreferrer">API-Football</a></span>
+        <span>Dados esportivos fornecidos por <a href="https://footballdata.io/documentation" target="_blank" rel="noopener noreferrer">Footballdata.io</a></span>
       </div>
     </div>
   </footer>

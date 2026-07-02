@@ -6,11 +6,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- | Popula o Bolão da Copa 2026 preservando EXATAMENTE os dados que estavam
- | hardcoded em data.js (participantes, seleções, jogos e palpites dos 8 jogadores)
- | e em resultados.json (placares reais já preenchidos). Idempotente: pode rodar
- | de novo sem duplicar. A lógica de pontuação/ranking continua no front (script.js);
- | aqui apenas persistimos a fonte de dados, sem mudar o formato consumido.
+ | Popula o Bolão da Copa 2026 (participantes, seleções, jogos e palpites).
+ | Placares NÃO são definidos aqui — vêm exclusivamente da Footballdata.io (sync).
  */
 class BolaoCopa2026Seeder extends Seeder
 {
@@ -114,33 +111,10 @@ class BolaoCopa2026Seeder extends Seeder
             ],
         ];
 
-        // --- Placares reais (resultados.json) --------------------------------
-        // Chaveados como no front: "TimeCasa-TimeFora" (jogos com times definidos).
-        $resultados = [
-            'A' => [
-                'África do Sul-Canadá' => ['casa' => 0, 'fora' => 1],
-                'Alemanha-Paraguai' => ['casa' => 1, 'fora' => 1, 'vencedor' => 'Paraguai'],
-                'Países Baixos-Marrocos' => ['casa' => 1, 'fora' => 1, 'vencedor' => 'Marrocos'],
-                'França-Suécia' => ['casa' => 3, 'fora' => 0],
-                'Bélgica-Senegal' => ['casa' => 2, 'fora' => 2],
-                'Estados Unidos-Bósnia e Herzegovina' => ['casa' => 2, 'fora' => 0],
-            ],
-            'B' => [
-                'Brasil-Japão' => ['casa' => 2, 'fora' => 1],
-                'Costa do Marfim-Noruega' => ['casa' => 1, 'fora' => 2],
-                'México-Equador' => ['casa' => 2, 'fora' => 0],
-                'Inglaterra-RD Congo' => ['casa' => 2, 'fora' => 1],
-            ],
-        ];
-
         foreach ($jogos as $chave => $fases) {
             foreach ($fases as $fase => $lista) {
                 foreach ($lista as $ordem => $j) {
                     [$timeCasa, $timeFora, $data, $horario, $casa, $fora] = $j;
-
-                    // Mesma regra de chave de resultado do front (jogoResultadoKey).
-                    $key = ($timeCasa && $timeFora) ? "{$timeCasa}-{$timeFora}" : "{$fase}-{$ordem}";
-                    $r = $resultados[$chave][$key] ?? null;
 
                     $jogoId = DB::table('jogos')->insertGetId([
                         'jog_chave' => $chave,
@@ -150,9 +124,9 @@ class BolaoCopa2026Seeder extends Seeder
                         'jog_time_fora' => $timeFora,
                         'jog_data' => $data,
                         'jog_horario' => $horario,
-                        'jog_resultado_casa' => $r['casa'] ?? null,
-                        'jog_resultado_fora' => $r['fora'] ?? null,
-                        'jog_resultado_vencedor' => $r['vencedor'] ?? null,
+                        'jog_resultado_casa' => null,
+                        'jog_resultado_fora' => null,
+                        'jog_resultado_vencedor' => null,
                         'jog_created_at' => $now,
                         'jog_updated_at' => $now,
                     ], 'jog_id');
@@ -173,12 +147,17 @@ class BolaoCopa2026Seeder extends Seeder
             }
         }
 
-        // --- Final e 3º lugar (ainda sem placar, como no resultados.json) -----
+        // --- Final e 3º lugar (placares via API) -----------------------------
         foreach (['final', 'terceiro-lugar'] as $tipo) {
             DB::table('resultados_especiais')->insert([
                 'res_tipo' => $tipo, 'res_casa' => null, 'res_fora' => null, 'res_vencedor' => null,
                 'res_created_at' => $now, 'res_updated_at' => $now,
             ]);
+        }
+
+        // Primeira carga de placares a partir da Footballdata.io (se a chave existir).
+        if (config('services.footballdata.key')) {
+            app(\App\Services\FootballdataService::class)->syncBolaoResults();
         }
     }
 }

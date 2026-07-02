@@ -134,7 +134,7 @@
           <article class="card card--hover feature-card"><span class="icon-chip"><i class="fa-solid fa-ranking-star"></i></span><h3>Ranking automático</h3><p>Pontuação calculada sozinha, com destaque para o top 3 e para você.</p></article>
           <article class="card card--hover feature-card"><span class="icon-chip"><i class="fa-solid fa-sliders"></i></span><h3>Pontuação configurável</h3><p>Placar exato, vencedor, empate ou acerto de gols de um time — você decide.</p></article>
           <article class="card card--hover feature-card"><span class="icon-chip"><i class="fa-solid fa-link"></i></span><h3>Convites por link</h3><p>Chame a galera com um link ou código. Entrar leva segundos.</p></article>
-          <article class="card card--hover feature-card"><span class="icon-chip"><i class="fa-solid fa-satellite-dish"></i></span><h3>Resultados oficiais</h3><p>Dados esportivos vindos da API-Football, sempre atualizados.</p></article>
+          <article class="card card--hover feature-card"><span class="icon-chip"><i class="fa-solid fa-satellite-dish"></i></span><h3>Resultados oficiais</h3><p>Dados esportivos via Footballdata.io, com atualização opcional em tempo real.</p></article>
         </div>
       </div>
     </section>
@@ -159,7 +159,7 @@
             <ul class="pricing-free__list">
               <li><i class="fa-solid fa-check" aria-hidden="true"></i> Criar bolão público ou privado</li>
               <li><i class="fa-solid fa-check" aria-hidden="true"></i> Palpites, ranking e convites por link</li>
-              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Resultados automáticos da API-Football</li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Placares sincronizados 1x por dia via Footballdata.io</li>
               <li><i class="fa-solid fa-check" aria-hidden="true"></i> Regras de pontuação configuráveis</li>
               <li><i class="fa-solid fa-check" aria-hidden="true"></i> Sem taxa sobre prêmio (sem extras)</li>
             </ul>
@@ -438,7 +438,7 @@
             <h3 style="margin-bottom: var(--space-4)">Perguntas frequentes</h3>
             <details class="faq-item" open><summary>O Pitaquinho é uma casa de apostas?</summary><p>Não. É uma plataforma de entretenimento e organização de palpites entre amigos. Não intermediamos apostas.</p></details>
             <details class="faq-item"><summary>Preciso pagar para criar um bolão?</summary><p>Não. Criar e jogar é grátis. Funcionalidades extras (chaveamento visual, relatórios, notificações etc.) são opcionais — e, se você tiver prêmio em dinheiro, o Pitaquinho retém uma pequena porcentagem do valor para cobrir esses recursos.</p></details>
-            <details class="faq-item"><summary>De onde vêm os resultados?</summary><p>Os dados esportivos são fornecidos pela football-data.org, com atualização automática dos placares.</p></details>
+            <details class="faq-item"><summary>De onde vêm os resultados?</summary><p>Exclusivamente da <a href="https://footballdata.io/documentation" target="_blank" rel="noopener noreferrer">Footballdata.io</a>, sincronizados automaticamente 1x por dia (ou manualmente pelo administrador). Não há placares digitados à mão.</p></details>
             <details class="faq-item"><summary>Meu bolão pode ser privado?</summary><p>Sim. Você escolhe se ele é público (qualquer um entra) ou privado (só com link/código de convite).</p></details>
           </div>
         </div>

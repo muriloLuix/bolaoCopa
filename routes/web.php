@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\ApiFootballController;
 use App\Http\Controllers\BolaoController;
+use App\Http\Controllers\BolaoSyncController;
+use App\Http\Controllers\FootballdataController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Route;
  | TODO: páginas ainda não migradas (/criar-bolao, /pool) não têm rota de propósito
  | — só serão criadas quando existirem de fato (nada de página fake).
  | Auth (login/registro/logout/recuperação de senha) via Laravel Breeze — ver routes/auth.php.
- | Integração de dados esportivos: API-Football v3 (proxy /api/football, chave no servidor).
+ | Integração de dados esportivos: Footballdata.io (proxy /api/footballdata, chave no servidor).
  */
 
 // Landing (Pitaquinho).
@@ -29,13 +30,16 @@ Route::view('/bolao-copa', 'bolao-copa')->name('bolao');
 // Dados do bolão servidos do banco (substitui o data.js estático).
 Route::get('/js/bolao-data.js', [BolaoController::class, 'data'])->name('bolao.data');
 
-// Placares servidos do banco, no MESMO formato do antigo resultados.json.
-// O front busca "resultados.json" relativo — a rota abaixo atende esse caminho.
+// Placares do bolão (formato legado). Dados vêm do banco, sincronizado com Footballdata.io.
 Route::get('/resultados.json', [BolaoController::class, 'resultados'])->name('bolao.resultados');
 
-// Proxy da API-Football v3 (chave x-apisports-key fica no servidor). O cliente do
-// front (window.ApiFootball) chama /api/football?endpoint=...&<filtros>.
-Route::get('/api/football', ApiFootballController::class)->name('api.football');
+// Sync manual de placares (protegido por token no .env). Ex.: /atualizar-api?token=SEU_SEGREDO
+Route::get('/atualizar-api', BolaoSyncController::class)->name('bolao.sync.manual');
+
+// Proxy da Footballdata.io (chave Bearer fica no servidor).
+Route::get('/api/footballdata/{path?}', FootballdataController::class)
+    ->where('path', '.*')
+    ->name('api.footballdata');
 
 // Redirecionamentos das URLs .html legadas para as rotas limpas (compatibilidade).
 Route::redirect('/index.html', '/', 301);

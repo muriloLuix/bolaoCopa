@@ -3,7 +3,7 @@ let placarFinal = null;
 let placarTerceiro = null;
 let resultadosAnteriores = null;
 
-const INTERVALO_ATUALIZACAO_MS = 30000;
+const INTERVALO_ATUALIZACAO_MS = 60000;
 
 const FASES = [
   { id: "avos16", titulo: "16 avos de final" },
