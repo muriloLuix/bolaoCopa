@@ -35,15 +35,36 @@
 }
 .brand:hover { color: var(--text); }
 .brand__mark {
-  width: 36px; height: 36px;
-  border-radius: var(--radius-md);
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--green-500);
-  color: var(--white);
-  font-size: 1.05rem;
-  box-shadow: var(--shadow-glow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+  border-radius: 50%;
+  /* Fundo escuro: o branco central da logo não some em header/login (fundo claro). */
+  background: linear-gradient(165deg, var(--green-900) 0%, var(--green-700) 100%);
+  border: 1px solid rgba(7, 59, 47, 0.2);
+  box-shadow:
+    0 2px 8px rgba(7, 59, 47, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
-.brand__mark--dark { background: var(--green-500); }
+.brand__logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+.brand__mark--dark { background: transparent; }
+
+/* Footer escuro: tile mais discreto */
+.site-footer .brand__mark {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+}
 
 /* Navegação */
 .site-nav {

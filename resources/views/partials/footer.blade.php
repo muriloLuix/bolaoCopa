@@ -3,7 +3,7 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-about">
-          <a href="{{ route('home') }}" class="brand"><span class="brand__mark"><i class="fa-solid fa-futbol"></i></span> Pitaquinho</a>
+          <a href="{{ route('home') }}" class="brand">@include('partials.brand-mark') Pitaquinho</a>
           <p>Seu bolão de futebol, organizado em um só lugar. Palpites, rankings e resultados automáticos entre amigos.</p>
           <div class="footer-social">
             <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>

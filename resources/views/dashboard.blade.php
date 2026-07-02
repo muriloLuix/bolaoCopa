@@ -4,7 +4,7 @@
   <meta name="theme-color" content="#073b2f">
   <title>Painel — Pitaquinho</title>
   <meta name="description" content="Seu painel Pitaquinho: bolões, palpites e rankings.">
-  <link rel="icon" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/svgs/solid/futbol.svg" type="image/svg+xml">
+  @include('partials.favicon')
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">

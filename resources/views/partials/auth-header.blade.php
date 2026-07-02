@@ -7,7 +7,7 @@
   <header class="site-header auth-header">
     <div class="container site-header__inner auth-header__inner">
       <a href="{{ route('home') }}" class="brand" aria-label="Pitaquinho — página inicial">
-        <span class="brand__mark"><i class="fa-solid fa-futbol"></i></span>
+        @include('partials.brand-mark')
         Pitaquinho
       </a>
     </div>

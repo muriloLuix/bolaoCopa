@@ -366,6 +366,18 @@ class FootballdataService
 
     private function extractScore(array $match): ?array
     {
+        $fromPeriods = $this->regularTimeScoreFromPeriods($match);
+        if ($fromPeriods !== null) {
+            if ($fromPeriods['casa'] === $fromPeriods['fora']) {
+                $vencedor = $this->penaltyWinnerForDraw($match, $fromPeriods);
+                if ($vencedor) {
+                    $fromPeriods['vencedor'] = $this->mapTeamToBolao($vencedor);
+                }
+            }
+
+            return $fromPeriods;
+        }
+
         $matchId = $match['match_id'] ?? $match['id'] ?? null;
 
         if ($matchId) {
@@ -400,6 +412,32 @@ class FootballdataService
         }
 
         return $placar;
+    }
+
+    /**
+     * Placar do tempo regulamentar (90 min) via intervalo + 2º tempo da API.
+     * Mais confiável que contar eventos quando a API omite o minuto de um gol.
+     */
+    private function regularTimeScoreFromPeriods(array $match): ?array
+    {
+        $score = $match['score'] ?? null;
+        if (! is_array($score)) {
+            return null;
+        }
+
+        if (! isset(
+            $score['halftime_home'],
+            $score['halftime_away'],
+            $score['second_half_home'],
+            $score['second_half_away']
+        )) {
+            return null;
+        }
+
+        $casa = (int) $score['halftime_home'] + (int) $score['second_half_home'];
+        $fora = (int) $score['halftime_away'] + (int) $score['second_half_away'];
+
+        return ['casa' => $casa, 'fora' => $fora];
     }
 
     /**
@@ -466,8 +504,10 @@ class FootballdataService
                         && (($untimed['home'] > 0 && $vencedorFinal === 'home')
                             || ($untimed['away'] > 0 && $vencedorFinal === 'away'));
 
-                    // Ex.: Bélgica 2×2 no RT, gol sem minuto na prorrogação → 3×2 final.
-                    if (! ($empateNoTempo && $golSemMinutoDecidiu)) {
+                    // Só bloqueia se o placar final NÃO bate com timed+untimed (gol provável de prorrogação).
+                    $bateComFinal = $fullHome === (int) $finalHome && $fullAway === (int) $finalAway;
+
+                    if (! ($empateNoTempo && $golSemMinutoDecidiu && ! $bateComFinal)) {
                         $casa = $fullHome;
                         $fora = $fullAway;
                     }

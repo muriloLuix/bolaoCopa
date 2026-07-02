@@ -18,7 +18,7 @@
       <main id="main" class="auth-form-pane">
         <header class="auth-form-top">
           <a href="{{ route('home') }}" class="brand auth-brand" aria-label="Pitaquinho — página inicial">
-            <span class="brand__mark"><i class="fa-solid fa-futbol"></i></span>
+            @include('partials.brand-mark')
             Pitaquinho
           </a>
         </header>
@@ -40,6 +40,8 @@
       <div class="auth-visual__slot">
         @hasSection('visual')
           @yield('visual')
+        @else
+          @include('partials.auth-visual-brand')
         @endif
       </div>
     </aside>
