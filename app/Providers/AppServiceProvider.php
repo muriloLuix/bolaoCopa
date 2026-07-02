@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
@@ -20,13 +21,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Política de senha padrão para toda a validação que usar Password::defaults()
-        // (registro e redefinição de senha, via Breeze). Em produção exige maiúscula/
-        // minúscula e número; em dev/test só o mínimo de 8 caracteres.
-        Password::defaults(function () {
-            $rule = Password::min(8);
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
 
-            return $this->app->isProduction() ? $rule->mixedCase()->numbers() : $rule;
+        // Política de senha: mín. 6 caracteres, maiúscula, minúscula e caractere especial.
+        Password::defaults(function () {
+            return Password::min(6)
+                ->mixedCase()
+                ->symbols();
         });
 
         // TODO (fase de e-mail de produção/branding): customizar o e-mail de

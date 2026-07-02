@@ -106,7 +106,7 @@
   /* --- Containers / layout ---------------------------------------------- */
   --container:     1200px;
   --container-narrow: 780px;
-  --header-h:      72px;
+  --header-h:      84px;
 
   /* --- Motion ------------------------------------------------------------ */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);

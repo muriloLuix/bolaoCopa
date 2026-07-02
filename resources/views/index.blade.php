@@ -9,6 +9,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  @include('partials.auth-flash-script')
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    window.HERO_PREVIEW = {
+      userName: @json(auth()->check() ? auth()->user()->name : null),
+      loginUrl: @json(route('login')),
+      bolaoUrl: @json(route('bolao')),
+    };
+  </script>
+  <script src="{{ route('bolao.data') }}"></script>
   @vite(['resources/css/app-landing.css', 'resources/js/entry-landing.js'])
 @endsection
 
@@ -53,37 +64,42 @@
           </div>
         </div>
 
-        <!-- Mockup composto com componentes reais do design system -->
-        <div class="hero__mock" aria-hidden="true">
+        <!-- Preview ao vivo do Bolão Copa 2026 (dados reais do banco) -->
+        <div class="hero__mock" id="hero-preview" aria-hidden="true" aria-live="polite">
           <div class="mock-window">
             <div class="mock-window__bar"><span></span><span></span><span></span></div>
-            <div class="mock-row">
-              <article class="card match-card" style="grid-column: 1 / -1; padding: var(--space-4);">
-                <span class="badge badge--live">Ao vivo</span>
-                <div class="team"><img class="team-flag" src="https://flagcdn.com/br.svg" alt=""><span class="team-name">Brasil</span></div>
-                <span class="score">2 — 1</span>
-                <div class="team team--away"><img class="team-flag" src="https://flagcdn.com/jp.svg" alt=""><span class="team-name">Japão</span></div>
+            <div class="mock-row mock-row--match">
+              <article class="card hero-match-card">
+                <span class="badge badge--live" id="hero-preview-badge">Carregando</span>
+                <div id="hero-preview-match">
+                  <div class="hero-match-grid">
+                    <div class="hero-match-team hero-match-team--home">
+                      <span class="team-name">…</span>
+                    </div>
+                    <div class="hero-match-score">—</div>
+                    <div class="hero-match-team hero-match-team--away">
+                      <span class="team-name">…</span>
+                    </div>
+                  </div>
+                </div>
               </article>
             </div>
             <div class="mock-row">
               <div class="card mock-rank">
                 <h4><i class="fa-solid fa-ranking-star"></i> Ranking</h4>
-                <div class="mock-rank-row is-top"><span class="mock-rank-pos">1</span><span class="mock-rank-name">Murilo</span><span class="mock-rank-pts">42</span></div>
-                <div class="mock-rank-row is-top"><span class="mock-rank-pos">2</span><span class="mock-rank-name">Luiz</span><span class="mock-rank-pts">39</span></div>
-                <div class="mock-rank-row"><span class="mock-rank-pos">3</span><span class="mock-rank-name">Cuca</span><span class="mock-rank-pts">35</span></div>
+                <div id="hero-preview-ranking">
+                  <div class="mock-rank-row is-top"><span class="mock-rank-pos">…</span><span class="mock-rank-name">Carregando</span><span class="mock-rank-pts">—</span></div>
+                </div>
               </div>
               <div class="card mock-rank">
                 <h4><i class="fa-solid fa-pen-to-square" style="color:var(--green-500)"></i> Seu palpite</h4>
-                <div class="match-card" style="padding:0; margin-bottom: var(--space-3);">
-                  <div class="team"><img class="team-flag" src="https://flagcdn.com/es.svg" alt=""><span class="team-name">Espanha</span></div>
-                  <span class="score">2 — 0</span>
-                  <div class="team team--away"><img class="team-flag" src="https://flagcdn.com/at.svg" alt=""><span class="team-name">Áustria</span></div>
+                <div id="hero-preview-palpite">
+                  <p class="mock-guest-hint">Carregando…</p>
                 </div>
-                <button class="btn btn--primary btn--block btn--sm">Salvar palpite</button>
               </div>
             </div>
           </div>
-          <div class="mock-float">
+          <div class="mock-float" id="hero-preview-float" hidden>
             <span class="icon-chip icon-chip--gold"><i class="fa-solid fa-bullseye"></i></span>
             <div><div class="v">+3 pts</div><div class="k">Placar exato!</div></div>
           </div>
@@ -160,6 +176,7 @@
               <li><i class="fa-solid fa-check" aria-hidden="true"></i> Criar bolão público ou privado</li>
               <li><i class="fa-solid fa-check" aria-hidden="true"></i> Palpites, ranking e convites por link</li>
               <li><i class="fa-solid fa-check" aria-hidden="true"></i> Placares sincronizados 1x por dia via Footballdata.io</li>
+              <li><i class="fa-solid fa-minus" aria-hidden="true"></i> <span class="text-muted">Atualização manual na hora (extra opcional)</span></li>
               <li><i class="fa-solid fa-check" aria-hidden="true"></i> Regras de pontuação configuráveis</li>
               <li><i class="fa-solid fa-check" aria-hidden="true"></i> Sem taxa sobre prêmio (sem extras)</li>
             </ul>
@@ -179,63 +196,75 @@
             <fieldset class="pricing-extras" id="pricing-extras">
               <legend class="sr-only">Funcionalidades extras pagas</legend>
 
+              <label class="extra-option extra-option--premium">
+                <input type="checkbox" name="extra" value="live-sync" data-fee="8">
+                <span class="extra-option__box">
+                  <span class="extra-option__icon"><i class="fa-solid fa-arrows-rotate"></i></span>
+                  <span class="extra-option__text">
+                    <strong>Atualização de placares sob demanda</strong>
+                    <span>Botão para sincronizar resultados na hora — o plano grátis atualiza 1x por dia</span>
+                  </span>
+                  <span class="extra-option__fee extra-option__fee--high">+8%</span>
+                </span>
+              </label>
+
               <label class="extra-option">
-                <input type="checkbox" name="extra" value="bracket" data-fee="1">
+                <input type="checkbox" name="extra" value="bracket" data-fee="3">
                 <span class="extra-option__box">
                   <span class="extra-option__icon"><i class="fa-solid fa-sitemap"></i></span>
                   <span class="extra-option__text">
                     <strong>Chaveamento visual</strong>
                     <span>Árvore interativa da fase eliminatória</span>
                   </span>
-                  <span class="extra-option__fee">+1%</span>
+                  <span class="extra-option__fee">+3%</span>
                 </span>
               </label>
 
               <label class="extra-option">
-                <input type="checkbox" name="extra" value="pdf" data-fee="0.5">
+                <input type="checkbox" name="extra" value="pdf" data-fee="2">
                 <span class="extra-option__box">
                   <span class="extra-option__icon"><i class="fa-solid fa-file-pdf"></i></span>
                   <span class="extra-option__text">
                     <strong>Relatórios em PDF</strong>
                     <span>Exporte ranking e palpites para compartilhar</span>
                   </span>
-                  <span class="extra-option__fee">+0,5%</span>
+                  <span class="extra-option__fee">+2%</span>
                 </span>
               </label>
 
               <label class="extra-option">
-                <input type="checkbox" name="extra" value="notify" data-fee="1">
+                <input type="checkbox" name="extra" value="notify" data-fee="3">
                 <span class="extra-option__box">
                   <span class="extra-option__icon"><i class="fa-solid fa-bell"></i></span>
                   <span class="extra-option__text">
                     <strong>Notificações automáticas</strong>
                     <span>Avisos de jogos, resultados e ranking por e-mail</span>
                   </span>
-                  <span class="extra-option__fee">+1%</span>
+                  <span class="extra-option__fee">+3%</span>
                 </span>
               </label>
 
               <label class="extra-option">
-                <input type="checkbox" name="extra" value="brand" data-fee="0.5">
+                <input type="checkbox" name="extra" value="brand" data-fee="2">
                 <span class="extra-option__box">
                   <span class="extra-option__icon"><i class="fa-solid fa-palette"></i></span>
                   <span class="extra-option__text">
                     <strong>Logo e cores personalizadas</strong>
                     <span>Identidade visual do seu grupo ou empresa</span>
                   </span>
-                  <span class="extra-option__fee">+0,5%</span>
+                  <span class="extra-option__fee">+2%</span>
                 </span>
               </label>
 
               <label class="extra-option">
-                <input type="checkbox" name="extra" value="seasons" data-fee="1">
+                <input type="checkbox" name="extra" value="seasons" data-fee="3">
                 <span class="extra-option__box">
                   <span class="extra-option__icon"><i class="fa-solid fa-calendar-days"></i></span>
                   <span class="extra-option__text">
                     <strong>Múltiplas temporadas</strong>
                     <span>Histórico e ranking acumulado entre campeonatos</span>
                   </span>
-                  <span class="extra-option__fee">+1%</span>
+                  <span class="extra-option__fee">+3%</span>
                 </span>
               </label>
             </fieldset>
@@ -437,7 +466,7 @@
           <div>
             <h3 style="margin-bottom: var(--space-4)">Perguntas frequentes</h3>
             <details class="faq-item" open><summary>O Pitaquinho é uma casa de apostas?</summary><p>Não. É uma plataforma de entretenimento e organização de palpites entre amigos. Não intermediamos apostas.</p></details>
-            <details class="faq-item"><summary>Preciso pagar para criar um bolão?</summary><p>Não. Criar e jogar é grátis. Funcionalidades extras (chaveamento visual, relatórios, notificações etc.) são opcionais — e, se você tiver prêmio em dinheiro, o Pitaquinho retém uma pequena porcentagem do valor para cobrir esses recursos.</p></details>
+            <details class="faq-item"><summary>Preciso pagar para criar um bolão?</summary><p>Não. Criar e jogar é grátis, com placares atualizados automaticamente 1x por dia. Funcionalidades extras (atualização sob demanda, chaveamento visual, relatórios, notificações etc.) são opcionais — e, se você tiver prêmio em dinheiro, o Pitaquinho retém uma pequena porcentagem do valor para cobrir esses recursos.</p></details>
             <details class="faq-item"><summary>De onde vêm os resultados?</summary><p>Exclusivamente da <a href="https://footballdata.io/documentation" target="_blank" rel="noopener noreferrer">Footballdata.io</a>, sincronizados automaticamente 1x por dia (ou manualmente pelo administrador). Não há placares digitados à mão.</p></details>
             <details class="faq-item"><summary>Meu bolão pode ser privado?</summary><p>Sim. Você escolhe se ele é público (qualquer um entra) ou privado (só com link/código de convite).</p></details>
           </div>

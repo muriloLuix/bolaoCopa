@@ -27,7 +27,31 @@ return new class extends Migration
             $table->timestamp('created_at')->nullable();
         });
 
-        // TODO (fase futura): tabela `sessions` — não criada agora pois SESSION_DRIVER=file.
+        Schema::create('sessions', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->foreignId('user_id')->nullable()->index();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->longText('payload');
+            $table->integer('last_activity')->index();
+        });
+
+        // Auditoria de logins (detecção de credential stuffing, viagem impossível, etc.).
+        Schema::create('auth_login_events', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('email_attempted')->nullable();
+            $table->string('ip_address', 45);
+            $table->string('country_code', 2)->nullable();
+            $table->string('user_agent_hash', 64);
+            $table->boolean('success')->default(false);
+            $table->string('failure_reason')->nullable();
+            $table->boolean('suspicious')->default(false);
+            $table->string('suspicious_reason')->nullable();
+            $table->timestamp('created_at')->nullable();
+            $table->index(['ip_address', 'created_at']);
+            $table->index(['user_id', 'created_at']);
+        });
     }
 
     /**
@@ -35,6 +59,8 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('auth_login_events');
+        Schema::dropIfExists('sessions');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('users');
     }

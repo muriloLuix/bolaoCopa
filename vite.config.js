@@ -16,6 +16,7 @@ export default defineConfig({
                 'resources/js/entry-bolao.js',
                 // Telas de autenticação (login/registro/senha/perfil):
                 'resources/css/app-auth.css',
+                'resources/js/entry-auth.js',
             ],
             refresh: true,
             fonts: [

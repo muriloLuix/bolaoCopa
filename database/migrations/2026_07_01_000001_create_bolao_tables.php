@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Schema;
  | Espelham os dados que antes ficavam hardcoded em data.js (participantes,
  | seleções, jogos e palpites) e em resultados.json (placares reais), tornando-os
  | dinâmicos e persistidos — SEM alterar o formato consumido pelo front nem a
- | lógica de pontuação. Não há tabela de usuários/auth (fora de escopo).
+ | lógica de pontuação. Usuários (auth) e participantes do bolão são entidades
+ | distintas; o vínculo opcional é participantes.par_user_id → users.id.
  |
  | Convenção de nomes: toda coluna começa com o prefixo da tabela (par_, sel_,
  | jog_, pal_, res_), inclusive id/timestamps, para facilitar identificação.
@@ -20,8 +21,10 @@ return new class extends Migration
     public function up(): void
     {
         // Participantes do bolão (a "ordem" preserva a sequência de data.js).
+        // par_user_id é opcional: nem todo participante tem conta; nem todo usuário é participante.
         Schema::create('participantes', function (Blueprint $table) {
             $table->id('par_id');
+            $table->foreignId('par_user_id')->nullable()->unique()->constrained('users')->nullOnDelete();
             $table->string('par_nome')->unique();
             $table->unsignedTinyInteger('par_ordem');
             $table->timestamp('par_created_at')->nullable();

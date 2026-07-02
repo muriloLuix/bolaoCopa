@@ -5,3 +5,5 @@
  */
 import './legacy/competitions.js';
 import './legacy/landing.js';
+import './legacy/hero-preview.js';
+import './auth-alerts.js';

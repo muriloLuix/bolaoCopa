@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BolaoController;
 use App\Http\Controllers\BolaoSyncController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FootballdataController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -45,9 +46,8 @@ Route::get('/api/footballdata/{path?}', FootballdataController::class)
 Route::redirect('/index.html', '/', 301);
 Route::redirect('/bolao-copa.html', '/bolao-copa', 301);
 
-// Pós-login/registro os usuários caem no app do bolão (não há tela "Dashboard" própria).
-// Sem middleware `verified`: verificação de e-mail obrigatória não está habilitada (TODO fase futura).
-Route::get('/dashboard', fn () => redirect()->route('bolao'))
+// Painel pós-login (usuário autenticado).
+Route::get('/dashboard', DashboardController::class)
     ->middleware(['auth'])
     ->name('dashboard');
 

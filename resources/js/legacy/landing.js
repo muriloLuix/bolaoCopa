@@ -29,6 +29,34 @@
     if (window.innerWidth > 900) closeNav();
   });
 
+  /* --- Menu do usuário autenticado ------------------------------------- */
+  const userMenu = document.getElementById("user-menu");
+  const userMenuToggle = document.getElementById("user-menu-toggle");
+  const userMenuDropdown = document.getElementById("user-menu-dropdown");
+
+  function closeUserMenu() {
+    if (!userMenuDropdown || !userMenuToggle) return;
+    userMenuDropdown.hidden = true;
+    userMenuToggle.setAttribute("aria-expanded", "false");
+    userMenu?.classList.remove("is-open");
+  }
+
+  userMenuToggle?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const open = userMenuDropdown.hidden;
+    userMenuDropdown.hidden = !open;
+    userMenuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    userMenu?.classList.toggle("is-open", open);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!userMenu?.contains(event.target)) closeUserMenu();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeUserMenu();
+  });
+
   /* --- Cards de competição --------------------------------------------- */
   const grid = document.getElementById("competition-cards");
   if (grid && typeof COMPETICOES !== "undefined") {
@@ -88,7 +116,6 @@
     const netPrizeRow = document.getElementById("net-prize-row");
     const feeNoteEl = document.getElementById("fee-note");
 
-    const MAX_FEE_PERCENT = 10;
     const fmtBRL = (n) =>
       n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const fmtPct = (n) =>
@@ -99,7 +126,7 @@
       extras.forEach((cb) => {
         if (cb.checked) total += parseFloat(cb.dataset.fee) || 0;
       });
-      return Math.min(total, MAX_FEE_PERCENT);
+      return total;
     }
 
     function updatePricing() {
