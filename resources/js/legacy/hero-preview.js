@@ -339,14 +339,43 @@
   }
 
   function renderErro(msg) {
-    if (el.match) {
-      el.match.innerHTML = `<p class="mock-guest-hint">${msg || "Carregando jogos do bolão\u2026"}</p>`;
+    const text = msg || "Carregando jogos do bolão\u2026";
+    if (el.badge) {
+      el.badge.className = "badge badge--soon";
+      el.badge.textContent = "Indisponível";
     }
+    if (el.match) {
+      el.match.innerHTML = `<p class="mock-guest-hint">${text}</p>`;
+    }
+    if (el.ranking) {
+      el.ranking.innerHTML = `<p class="mock-guest-hint">${text}</p>`;
+    }
+    if (el.palpite) {
+      el.palpite.innerHTML = `<p class="mock-guest-hint">${text}</p>`;
+    }
+  }
+
+  function renderSemJogos() {
+    const text = "Nenhum jogo no bolão ainda. Rode o seed no servidor.";
+    if (el.badge) {
+      el.badge.className = "badge badge--soon";
+      el.badge.textContent = "Sem dados";
+    }
+    if (el.match) el.match.innerHTML = `<p class="mock-guest-hint">${text}</p>`;
+    if (el.ranking) el.ranking.innerHTML = `<p class="mock-guest-hint">${text}</p>`;
+    if (el.palpite) el.palpite.innerHTML = `<p class="mock-guest-hint">${text}</p>`;
   }
 
   async function init() {
     if (typeof window.chaves === "undefined" || typeof window.participantes === "undefined") {
-      renderErro();
+      renderErro(
+        "Dados do bolão não carregaram. Confira se o seed foi executado e se /js/bolao-data.js responde."
+      );
+      return;
+    }
+
+    if (!window.participantes.length) {
+      renderSemJogos();
       return;
     }
 
@@ -364,7 +393,7 @@
       const destaque = encontrarJogoDestaque(lista);
 
       if (!destaque) {
-        if (el.match) el.match.innerHTML = `<p class="mock-guest-hint">Nenhum jogo disponível no momento.</p>`;
+        renderSemJogos();
         return;
       }
 
@@ -401,9 +430,7 @@
       renderFloat(participante, jogo);
       root.removeAttribute("aria-hidden");
     } catch {
-      if (el.match) {
-        el.match.innerHTML = `<p class="mock-guest-hint">Não foi possível carregar o bolão agora.</p>`;
-      }
+      renderErro("Não foi possível carregar o bolão agora. Verifique /resultados.json no servidor.");
     }
   }
 
