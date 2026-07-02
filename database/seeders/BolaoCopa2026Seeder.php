@@ -122,6 +122,8 @@ class BolaoCopa2026Seeder extends Seeder
                 'Alemanha-Paraguai' => ['casa' => 1, 'fora' => 1, 'vencedor' => 'Paraguai'],
                 'Países Baixos-Marrocos' => ['casa' => 1, 'fora' => 1, 'vencedor' => 'Marrocos'],
                 'França-Suécia' => ['casa' => 3, 'fora' => 0],
+                'Bélgica-Senegal' => ['casa' => 2, 'fora' => 2],
+                'Estados Unidos-Bósnia e Herzegovina' => ['casa' => 2, 'fora' => 0],
             ],
             'B' => [
                 'Brasil-Japão' => ['casa' => 2, 'fora' => 1],
