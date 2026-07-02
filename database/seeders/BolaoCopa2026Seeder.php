@@ -29,8 +29,8 @@ class BolaoCopa2026Seeder extends Seeder
         $participanteId = [];
         foreach ($participantes as $i => $nome) {
             $participanteId[$nome] = DB::table('participantes')->insertGetId([
-                'nome' => $nome, 'ordem' => $i, 'created_at' => $now, 'updated_at' => $now,
-            ]);
+                'par_nome' => $nome, 'par_ordem' => $i, 'par_created_at' => $now, 'par_updated_at' => $now,
+            ], 'par_id');
         }
 
         // --- Seleções por chave (array `times` de data.js) -------------------
@@ -51,8 +51,8 @@ class BolaoCopa2026Seeder extends Seeder
         foreach ($times as $chave => $lista) {
             foreach ($lista as $ordem => [$nome, $bandeira]) {
                 DB::table('selecoes')->insert([
-                    'chave' => $chave, 'nome' => $nome, 'bandeira' => $bandeira, 'ordem' => $ordem,
-                    'created_at' => $now, 'updated_at' => $now,
+                    'sel_chave' => $chave, 'sel_nome' => $nome, 'sel_bandeira' => $bandeira, 'sel_ordem' => $ordem,
+                    'sel_created_at' => $now, 'sel_updated_at' => $now,
                 ]);
             }
         }
@@ -141,29 +141,29 @@ class BolaoCopa2026Seeder extends Seeder
                     $r = $resultados[$chave][$key] ?? null;
 
                     $jogoId = DB::table('jogos')->insertGetId([
-                        'chave' => $chave,
-                        'fase' => $fase,
-                        'ordem' => $ordem,
-                        'time_casa' => $timeCasa,
-                        'time_fora' => $timeFora,
-                        'data' => $data,
-                        'horario' => $horario,
-                        'resultado_casa' => $r['casa'] ?? null,
-                        'resultado_fora' => $r['fora'] ?? null,
-                        'resultado_vencedor' => $r['vencedor'] ?? null,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ]);
+                        'jog_chave' => $chave,
+                        'jog_fase' => $fase,
+                        'jog_ordem' => $ordem,
+                        'jog_time_casa' => $timeCasa,
+                        'jog_time_fora' => $timeFora,
+                        'jog_data' => $data,
+                        'jog_horario' => $horario,
+                        'jog_resultado_casa' => $r['casa'] ?? null,
+                        'jog_resultado_fora' => $r['fora'] ?? null,
+                        'jog_resultado_vencedor' => $r['vencedor'] ?? null,
+                        'jog_created_at' => $now,
+                        'jog_updated_at' => $now,
+                    ], 'jog_id');
 
                     if (is_array($casa)) {
                         foreach ($participantes as $i => $nome) {
                             DB::table('palpites')->insert([
-                                'jogo_id' => $jogoId,
-                                'participante_id' => $participanteId[$nome],
-                                'casa' => $casa[$i],
-                                'fora' => $fora[$i],
-                                'created_at' => $now,
-                                'updated_at' => $now,
+                                'pal_jogo_id' => $jogoId,
+                                'pal_participante_id' => $participanteId[$nome],
+                                'pal_casa' => $casa[$i],
+                                'pal_fora' => $fora[$i],
+                                'pal_created_at' => $now,
+                                'pal_updated_at' => $now,
                             ]);
                         }
                     }
@@ -174,8 +174,8 @@ class BolaoCopa2026Seeder extends Seeder
         // --- Final e 3º lugar (ainda sem placar, como no resultados.json) -----
         foreach (['final', 'terceiro-lugar'] as $tipo) {
             DB::table('resultados_especiais')->insert([
-                'tipo' => $tipo, 'casa' => null, 'fora' => null, 'vencedor' => null,
-                'created_at' => $now, 'updated_at' => $now,
+                'res_tipo' => $tipo, 'res_casa' => null, 'res_fora' => null, 'res_vencedor' => null,
+                'res_created_at' => $now, 'res_updated_at' => $now,
             ]);
         }
     }

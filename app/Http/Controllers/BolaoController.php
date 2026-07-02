@@ -33,46 +33,46 @@ class BolaoController extends Controller
      */
     public function data()
     {
-        $participantes = DB::table('participantes')->orderBy('ordem')->pluck('nome')->all();
+        $participantes = DB::table('participantes')->orderBy('par_ordem')->pluck('par_nome')->all();
 
-        $selecoes = DB::table('selecoes')->orderBy('ordem')->get();
-        $jogos = DB::table('jogos')->orderBy('ordem')->get();
+        $selecoes = DB::table('selecoes')->orderBy('sel_ordem')->get();
+        $jogos = DB::table('jogos')->orderBy('jog_ordem')->get();
 
         // Palpites indexados por jogo -> nome do participante, para montar o objeto palpites.
         $palpitesPorJogo = DB::table('palpites')
-            ->join('participantes', 'participantes.id', '=', 'palpites.participante_id')
-            ->select('palpites.jogo_id', 'participantes.nome', 'palpites.casa', 'palpites.fora')
+            ->join('participantes', 'participantes.par_id', '=', 'palpites.pal_participante_id')
+            ->select('palpites.pal_jogo_id', 'participantes.par_nome', 'palpites.pal_casa', 'palpites.pal_fora')
             ->get()
-            ->groupBy('jogo_id');
+            ->groupBy('pal_jogo_id');
 
         $chaves = [];
         foreach (['A', 'B'] as $chaveId) {
-            $times = $selecoes->where('chave', $chaveId)->values()
-                ->map(fn ($t) => ['nome' => $t->nome, 'bandeira' => $t->bandeira])
+            $times = $selecoes->where('sel_chave', $chaveId)->values()
+                ->map(fn ($t) => ['nome' => $t->sel_nome, 'bandeira' => $t->sel_bandeira])
                 ->all();
 
             $chave = ['times' => $times];
 
             foreach (self::FASES as $fase) {
-                $lista = $jogos->where('chave', $chaveId)->where('fase', $fase)->sortBy('ordem')->values();
+                $lista = $jogos->where('jog_chave', $chaveId)->where('jog_fase', $fase)->sortBy('jog_ordem')->values();
 
                 $chave[$fase] = $lista->map(function ($j) use ($participantes, $palpitesPorJogo) {
-                    $byNome = ($palpitesPorJogo->get($j->id) ?? collect())->keyBy('nome');
+                    $byNome = ($palpitesPorJogo->get($j->jog_id) ?? collect())->keyBy('par_nome');
 
                     $palpites = [];
                     foreach ($participantes as $nome) {
                         $row = $byNome->get($nome);
                         $palpites[$nome] = [
-                            'casa' => $row && $row->casa !== null ? (int) $row->casa : null,
-                            'fora' => $row && $row->fora !== null ? (int) $row->fora : null,
+                            'casa' => $row && $row->pal_casa !== null ? (int) $row->pal_casa : null,
+                            'fora' => $row && $row->pal_fora !== null ? (int) $row->pal_fora : null,
                         ];
                     }
 
                     return [
-                        'timeCasa' => $j->time_casa,
-                        'timeFora' => $j->time_fora,
-                        'data' => $j->data,
-                        'horario' => $j->horario,
+                        'timeCasa' => $j->jog_time_casa,
+                        'timeFora' => $j->jog_time_fora,
+                        'data' => $j->jog_data,
+                        'horario' => $j->jog_horario,
                         'palpites' => $palpites,
                     ];
                 })->all();
@@ -93,27 +93,27 @@ class BolaoController extends Controller
      */
     public function resultados()
     {
-        $jogos = DB::table('jogos')->orderBy('ordem')->get();
+        $jogos = DB::table('jogos')->orderBy('jog_ordem')->get();
 
         $out = [];
         foreach (['A', 'B'] as $chaveId) {
             $chaveOut = [];
             foreach (self::FASES as $fase) {
-                $lista = $jogos->where('chave', $chaveId)->where('fase', $fase)->sortBy('ordem')->values();
+                $lista = $jogos->where('jog_chave', $chaveId)->where('jog_fase', $fase)->sortBy('jog_ordem')->values();
                 foreach ($lista as $index => $j) {
                     // Mesma regra do front: "TimeCasa-TimeFora" quando definidos, senão "fase-index".
-                    $key = ($j->time_casa && $j->time_fora) ? "{$j->time_casa}-{$j->time_fora}" : "{$fase}-{$index}";
-                    $chaveOut[$key] = $this->placar($j->resultado_casa, $j->resultado_fora, $j->resultado_vencedor);
+                    $key = ($j->jog_time_casa && $j->jog_time_fora) ? "{$j->jog_time_casa}-{$j->jog_time_fora}" : "{$fase}-{$index}";
+                    $chaveOut[$key] = $this->placar($j->jog_resultado_casa, $j->jog_resultado_fora, $j->jog_resultado_vencedor);
                 }
             }
             $out[$chaveId] = $chaveOut;
         }
 
         // Final e disputa de 3º lugar (não pertencem a uma chave).
-        $especiais = DB::table('resultados_especiais')->get()->keyBy('tipo');
+        $especiais = DB::table('resultados_especiais')->get()->keyBy('res_tipo');
         foreach (['final' => 'final', 'terceiro-lugar' => 'terceiro-lugar'] as $chaveOutKey => $tipo) {
             $r = $especiais->get($tipo);
-            $out[$chaveOutKey] = $r ? $this->placar($r->casa, $r->fora, $r->vencedor) : null;
+            $out[$chaveOutKey] = $r ? $this->placar($r->res_casa, $r->res_fora, $r->res_vencedor) : null;
         }
 
         return response()->json($out, 200, [], self::JSON_FLAGS);

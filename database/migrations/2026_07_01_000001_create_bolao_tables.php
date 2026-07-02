@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Schema;
  | seleções, jogos e palpites) e em resultados.json (placares reais), tornando-os
  | dinâmicos e persistidos — SEM alterar o formato consumido pelo front nem a
  | lógica de pontuação. Não há tabela de usuários/auth (fora de escopo).
+ |
+ | Convenção de nomes: toda coluna começa com o prefixo da tabela (par_, sel_,
+ | jog_, pal_, res_), inclusive id/timestamps, para facilitar identificação.
  */
 return new class extends Migration
 {
@@ -18,59 +21,64 @@ return new class extends Migration
     {
         // Participantes do bolão (a "ordem" preserva a sequência de data.js).
         Schema::create('participantes', function (Blueprint $table) {
-            $table->id();
-            $table->string('nome')->unique();
-            $table->unsignedTinyInteger('ordem');
-            $table->timestamps();
+            $table->id('par_id');
+            $table->string('par_nome')->unique();
+            $table->unsignedTinyInteger('par_ordem');
+            $table->timestamp('par_created_at')->nullable();
+            $table->timestamp('par_updated_at')->nullable();
         });
 
         // Seleções de cada chave (equivale ao array `times` de data.js).
         Schema::create('selecoes', function (Blueprint $table) {
-            $table->id();
-            $table->char('chave', 1);            // 'A' ou 'B'
-            $table->string('nome');
-            $table->string('bandeira');          // código de bandeira (ex.: 'br', 'gb-eng')
-            $table->unsignedTinyInteger('ordem');
-            $table->timestamps();
+            $table->id('sel_id');
+            $table->char('sel_chave', 1);            // 'A' ou 'B'
+            $table->string('sel_nome');
+            $table->string('sel_bandeira');          // código de bandeira (ex.: 'br', 'gb-eng')
+            $table->unsignedTinyInteger('sel_ordem');
+            $table->timestamp('sel_created_at')->nullable();
+            $table->timestamp('sel_updated_at')->nullable();
         });
 
         // Jogos do mata-mata. O placar real fica direto na linha do jogo.
         Schema::create('jogos', function (Blueprint $table) {
-            $table->id();
-            $table->char('chave', 1);                       // 'A' ou 'B'
-            $table->string('fase');                          // avos16 | oitavas | quartas | semifinais
-            $table->unsignedTinyInteger('ordem');            // índice do jogo dentro da fase
-            $table->string('time_casa')->nullable();
-            $table->string('time_fora')->nullable();
-            $table->string('data')->nullable();              // 'YYYY-MM-DD' (mesmo formato de data.js)
-            $table->string('horario')->nullable();           // ex.: '16h', '17h30', '00h'
-            $table->unsignedTinyInteger('resultado_casa')->nullable();
-            $table->unsignedTinyInteger('resultado_fora')->nullable();
-            $table->string('resultado_vencedor')->nullable(); // desempate por pênaltis (nome do time)
-            $table->timestamps();
-            $table->unique(['chave', 'fase', 'ordem']);
+            $table->id('jog_id');
+            $table->char('jog_chave', 1);                       // 'A' ou 'B'
+            $table->string('jog_fase');                          // avos16 | oitavas | quartas | semifinais
+            $table->unsignedTinyInteger('jog_ordem');            // índice do jogo dentro da fase
+            $table->string('jog_time_casa')->nullable();
+            $table->string('jog_time_fora')->nullable();
+            $table->string('jog_data')->nullable();              // 'YYYY-MM-DD' (mesmo formato de data.js)
+            $table->string('jog_horario')->nullable();           // ex.: '16h', '17h30', '00h'
+            $table->unsignedTinyInteger('jog_resultado_casa')->nullable();
+            $table->unsignedTinyInteger('jog_resultado_fora')->nullable();
+            $table->string('jog_resultado_vencedor')->nullable(); // desempate por pênaltis (nome do time)
+            $table->timestamp('jog_created_at')->nullable();
+            $table->timestamp('jog_updated_at')->nullable();
+            $table->unique(['jog_chave', 'jog_fase', 'jog_ordem']);
         });
 
         // Palpites por (jogo, participante). Equivale ao objeto `palpites` de cada jogo.
         Schema::create('palpites', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('jogo_id')->constrained('jogos')->cascadeOnDelete();
-            $table->foreignId('participante_id')->constrained('participantes')->cascadeOnDelete();
-            $table->unsignedTinyInteger('casa')->nullable();
-            $table->unsignedTinyInteger('fora')->nullable();
-            $table->timestamps();
-            $table->unique(['jogo_id', 'participante_id']);
+            $table->id('pal_id');
+            $table->foreignId('pal_jogo_id')->constrained('jogos', 'jog_id')->cascadeOnDelete();
+            $table->foreignId('pal_participante_id')->constrained('participantes', 'par_id')->cascadeOnDelete();
+            $table->unsignedTinyInteger('pal_casa')->nullable();
+            $table->unsignedTinyInteger('pal_fora')->nullable();
+            $table->timestamp('pal_created_at')->nullable();
+            $table->timestamp('pal_updated_at')->nullable();
+            $table->unique(['pal_jogo_id', 'pal_participante_id']);
         });
 
         // Placares de Final e 3º lugar (não ligados a uma chave). Preparado para o
         // fluxo de edição de resultados; hoje ainda sem placar (como resultados.json).
         Schema::create('resultados_especiais', function (Blueprint $table) {
-            $table->id();
-            $table->string('tipo')->unique();   // 'final' | 'terceiro-lugar'
-            $table->unsignedTinyInteger('casa')->nullable();
-            $table->unsignedTinyInteger('fora')->nullable();
-            $table->string('vencedor')->nullable();
-            $table->timestamps();
+            $table->id('res_id');
+            $table->string('res_tipo')->unique();   // 'final' | 'terceiro-lugar'
+            $table->unsignedTinyInteger('res_casa')->nullable();
+            $table->unsignedTinyInteger('res_fora')->nullable();
+            $table->string('res_vencedor')->nullable();
+            $table->timestamp('res_created_at')->nullable();
+            $table->timestamp('res_updated_at')->nullable();
         });
     }
 

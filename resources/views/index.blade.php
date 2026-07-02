@@ -139,6 +139,136 @@
       </div>
     </section>
 
+    <!-- ===================== PLANOS E TAXA SOBRE PRÊMIO ===================== -->
+    <section class="section section--muted" id="planos">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow"><i class="fa-solid fa-tags"></i> Planos</span>
+          <h2>Criar bolão é grátis. Extras, só quando você quiser.</h2>
+          <p>Monte seu bolão sem pagar nada. Se escolher funcionalidades extras e houver prêmio em dinheiro, o Pitaquinho retém uma pequena porcentagem para cobrir esses recursos.</p>
+        </div>
+
+        <div class="pricing-layout">
+          <!-- Plano base (sempre grátis) -->
+          <article class="card pricing-free">
+            <div class="pricing-free__head">
+              <span class="badge badge--live">Sempre grátis</span>
+              <h3>Bolão essencial</h3>
+              <p class="pricing-free__price">R$ 0 <span>/ para sempre</span></p>
+            </div>
+            <ul class="pricing-free__list">
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Criar bolão público ou privado</li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Palpites, ranking e convites por link</li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Resultados automáticos da API-Football</li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Regras de pontuação configuráveis</li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Sem taxa sobre prêmio (sem extras)</li>
+            </ul>
+            <a href="{{ url('/criar-bolao') }}" class="btn btn--primary btn--block"><i class="fa-solid fa-trophy"></i> Criar bolão grátis</a>
+          </article>
+
+          <!-- Simulador interativo de extras + taxa -->
+          <article class="card pricing-config" id="pricing-config">
+            <div class="pricing-config__head">
+              <span class="icon-chip icon-chip--gold"><i class="fa-solid fa-sliders"></i></span>
+              <div>
+                <h3>Simule seu bolão com extras</h3>
+                <p class="text-muted text-sm">Marque os recursos opcionais e informe o prêmio para ver a taxa do Pitaquinho.</p>
+              </div>
+            </div>
+
+            <fieldset class="pricing-extras" id="pricing-extras">
+              <legend class="sr-only">Funcionalidades extras pagas</legend>
+
+              <label class="extra-option">
+                <input type="checkbox" name="extra" value="bracket" data-fee="1">
+                <span class="extra-option__box">
+                  <span class="extra-option__icon"><i class="fa-solid fa-sitemap"></i></span>
+                  <span class="extra-option__text">
+                    <strong>Chaveamento visual</strong>
+                    <span>Árvore interativa da fase eliminatória</span>
+                  </span>
+                  <span class="extra-option__fee">+1%</span>
+                </span>
+              </label>
+
+              <label class="extra-option">
+                <input type="checkbox" name="extra" value="pdf" data-fee="0.5">
+                <span class="extra-option__box">
+                  <span class="extra-option__icon"><i class="fa-solid fa-file-pdf"></i></span>
+                  <span class="extra-option__text">
+                    <strong>Relatórios em PDF</strong>
+                    <span>Exporte ranking e palpites para compartilhar</span>
+                  </span>
+                  <span class="extra-option__fee">+0,5%</span>
+                </span>
+              </label>
+
+              <label class="extra-option">
+                <input type="checkbox" name="extra" value="notify" data-fee="1">
+                <span class="extra-option__box">
+                  <span class="extra-option__icon"><i class="fa-solid fa-bell"></i></span>
+                  <span class="extra-option__text">
+                    <strong>Notificações automáticas</strong>
+                    <span>Avisos de jogos, resultados e ranking por e-mail</span>
+                  </span>
+                  <span class="extra-option__fee">+1%</span>
+                </span>
+              </label>
+
+              <label class="extra-option">
+                <input type="checkbox" name="extra" value="brand" data-fee="0.5">
+                <span class="extra-option__box">
+                  <span class="extra-option__icon"><i class="fa-solid fa-palette"></i></span>
+                  <span class="extra-option__text">
+                    <strong>Logo e cores personalizadas</strong>
+                    <span>Identidade visual do seu grupo ou empresa</span>
+                  </span>
+                  <span class="extra-option__fee">+0,5%</span>
+                </span>
+              </label>
+
+              <label class="extra-option">
+                <input type="checkbox" name="extra" value="seasons" data-fee="1">
+                <span class="extra-option__box">
+                  <span class="extra-option__icon"><i class="fa-solid fa-calendar-days"></i></span>
+                  <span class="extra-option__text">
+                    <strong>Múltiplas temporadas</strong>
+                    <span>Histórico e ranking acumulado entre campeonatos</span>
+                  </span>
+                  <span class="extra-option__fee">+1%</span>
+                </span>
+              </label>
+            </fieldset>
+
+            <div class="pricing-prize field">
+              <label for="prize-amount">Valor total do prêmio (opcional)</label>
+              <div class="pricing-prize__input">
+                <span class="pricing-prize__prefix" aria-hidden="true">R$</span>
+                <input type="number" id="prize-amount" name="prize" min="0" step="10" value="200" placeholder="0">
+              </div>
+              <p class="text-sm text-muted">A taxa só incide quando há prêmio em dinheiro e extras selecionados.</p>
+            </div>
+
+            <div class="pricing-summary" id="pricing-summary" aria-live="polite">
+              <div class="pricing-summary__row">
+                <span>Taxa do Pitaquinho</span>
+                <strong id="fee-percent">0%</strong>
+              </div>
+              <div class="pricing-summary__row pricing-summary__row--muted" id="fee-amount-row" hidden>
+                <span>Retido do prêmio</span>
+                <strong id="fee-amount">R$ 0,00</strong>
+              </div>
+              <div class="pricing-summary__row pricing-summary__row--highlight" id="net-prize-row" hidden>
+                <span>Prêmio líquido ao vencedor</span>
+                <strong id="net-prize">R$ 200,00</strong>
+              </div>
+              <p class="pricing-summary__note" id="fee-note">Sem extras selecionados — nenhuma taxa sobre o prêmio.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- ===================== COMPETIÇÕES (renderizado via JS) ===================== -->
     <section class="section section--muted" id="competicoes">
       <div class="container">
@@ -307,7 +437,7 @@
           <div>
             <h3 style="margin-bottom: var(--space-4)">Perguntas frequentes</h3>
             <details class="faq-item" open><summary>O Pitaquinho é uma casa de apostas?</summary><p>Não. É uma plataforma de entretenimento e organização de palpites entre amigos. Não intermediamos apostas.</p></details>
-            <details class="faq-item"><summary>Preciso pagar para criar um bolão?</summary><p>Não. Criar e jogar é grátis. Qualquer valor ou premiação é combinado entre os participantes.</p></details>
+            <details class="faq-item"><summary>Preciso pagar para criar um bolão?</summary><p>Não. Criar e jogar é grátis. Funcionalidades extras (chaveamento visual, relatórios, notificações etc.) são opcionais — e, se você tiver prêmio em dinheiro, o Pitaquinho retém uma pequena porcentagem do valor para cobrir esses recursos.</p></details>
             <details class="faq-item"><summary>De onde vêm os resultados?</summary><p>Os dados esportivos são fornecidos pela football-data.org, com atualização automática dos placares.</p></details>
             <details class="faq-item"><summary>Meu bolão pode ser privado?</summary><p>Sim. Você escolhe se ele é público (qualquer um entra) ou privado (só com link/código de convite).</p></details>
           </div>

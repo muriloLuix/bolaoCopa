@@ -75,4 +75,74 @@
       feedback.style.color = "var(--green-600)";
     }
   });
+
+  /* --- Simulador de planos: extras + taxa sobre prêmio ---------------- */
+  const pricingConfig = document.getElementById("pricing-config");
+  if (pricingConfig) {
+    const extras = pricingConfig.querySelectorAll('input[name="extra"]');
+    const prizeInput = document.getElementById("prize-amount");
+    const feePercentEl = document.getElementById("fee-percent");
+    const feeAmountEl = document.getElementById("fee-amount");
+    const feeAmountRow = document.getElementById("fee-amount-row");
+    const netPrizeEl = document.getElementById("net-prize");
+    const netPrizeRow = document.getElementById("net-prize-row");
+    const feeNoteEl = document.getElementById("fee-note");
+
+    const MAX_FEE_PERCENT = 10;
+    const fmtBRL = (n) =>
+      n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const fmtPct = (n) =>
+      n.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 1 }) + "%";
+
+    function calcFeePercent() {
+      let total = 0;
+      extras.forEach((cb) => {
+        if (cb.checked) total += parseFloat(cb.dataset.fee) || 0;
+      });
+      return Math.min(total, MAX_FEE_PERCENT);
+    }
+
+    function updatePricing() {
+      const feePercent = calcFeePercent();
+      const prize = Math.max(0, parseFloat(prizeInput?.value) || 0);
+      const hasExtras = feePercent > 0;
+      const feeAmount = prize * (feePercent / 100);
+      const netPrize = prize - feeAmount;
+
+      if (feePercentEl) feePercentEl.textContent = fmtPct(feePercent);
+
+      if (!hasExtras) {
+        feeAmountRow?.setAttribute("hidden", "");
+        netPrizeRow?.setAttribute("hidden", "");
+        if (feeNoteEl) {
+          feeNoteEl.textContent =
+            "Sem extras selecionados — nenhuma taxa sobre o prêmio.";
+        }
+        return;
+      }
+
+      if (prize <= 0) {
+        feeAmountRow?.setAttribute("hidden", "");
+        netPrizeRow?.setAttribute("hidden", "");
+        if (feeNoteEl) {
+          feeNoteEl.textContent =
+            `Com extras ativos, a taxa será de ${fmtPct(feePercent)} sobre o valor do prêmio quando houver premiação em dinheiro.`;
+        }
+        return;
+      }
+
+      feeAmountRow?.removeAttribute("hidden");
+      netPrizeRow?.removeAttribute("hidden");
+      if (feeAmountEl) feeAmountEl.textContent = fmtBRL(feeAmount);
+      if (netPrizeEl) netPrizeEl.textContent = fmtBRL(netPrize);
+      if (feeNoteEl) {
+        feeNoteEl.textContent =
+          `O Pitaquinho retém ${fmtPct(feePercent)} (${fmtBRL(feeAmount)}) do prêmio para cobrir os extras escolhidos. O restante vai ao vencedor.`;
+      }
+    }
+
+    extras.forEach((cb) => cb.addEventListener("change", updatePricing));
+    prizeInput?.addEventListener("input", updatePricing);
+    updatePricing();
+  }
 })();

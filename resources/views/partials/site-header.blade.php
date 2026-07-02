@@ -8,6 +8,7 @@
 
       <nav class="site-nav" id="site-nav" aria-label="Navegação principal">
         <a href="#como-funciona">Como funciona</a>
+        <a href="#planos">Planos</a>
         <a href="#boloes">Bolões</a>
         <a href="#competicoes">Competições</a>
         <a href="#noticias">Notícias</a>
