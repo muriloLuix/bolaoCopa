@@ -19,9 +19,13 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(BolaoCopa2026Seeder::class);
 
-        User::factory()->create([
-            'name' => 'Usuário Demo',
-            'email' => 'demo@pitaquinho.test',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'demo@pitaquinho.test'],
+            [
+                'name' => 'Usuário Demo',
+                'password' => 'password',
+                'email_verified_at' => now(),
+            ]
+        );
     }
 }

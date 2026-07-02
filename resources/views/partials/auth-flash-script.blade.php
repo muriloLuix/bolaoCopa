@@ -1,6 +1,6 @@
 @php
   $flash = session('auth_flash');
-  $errorMessage = $errors->any() ? $errors->first() : null;
+  $errorMessage = (isset($errors) && $errors->any()) ? $errors->first() : null;
   $authFlashPayload = $flash ?: ($errorMessage ? [
       'type' => 'error',
       'title' => 'Não foi possível continuar',

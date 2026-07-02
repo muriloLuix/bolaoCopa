@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
   @include('partials.auth-flash-script')
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  @vite(['resources/css/app-landing.css', 'resources/js/entry-landing.js'])
+  <x-vite-assets :assets="['resources/css/app-landing.css', 'resources/js/entry-landing.js']" />
 @endsection
 
 @section('body')

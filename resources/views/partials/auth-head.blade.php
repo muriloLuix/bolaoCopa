@@ -7,4 +7,4 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
   @include('partials.auth-flash-script')
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  @vite(['resources/css/app-auth.css', 'resources/js/entry-auth.js'])
+  <x-vite-assets :assets="['resources/css/app-auth.css', 'resources/js/entry-auth.js']" />

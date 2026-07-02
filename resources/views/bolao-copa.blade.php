@@ -9,7 +9,7 @@
    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-   @vite('resources/css/app-bolao.css')
+   <x-vite-assets assets="resources/css/app-bolao.css" />
 @endsection
 
 @section('body')
@@ -87,5 +87,5 @@
    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
    <script src="{{ route('bolao.data') }}"></script>
-   @vite('resources/js/entry-bolao.js')
+   <x-vite-assets assets="resources/js/entry-bolao.js" />
 @endsection

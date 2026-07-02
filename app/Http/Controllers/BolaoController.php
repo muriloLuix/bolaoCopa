@@ -94,7 +94,11 @@ class BolaoController extends Controller
      */
     public function resultados(FootballdataService $footballdata)
     {
-        $this->syncSeNecessario($footballdata);
+        try {
+            $this->syncSeNecessario($footballdata);
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return response()->json($this->montarResultados(), 200, [], self::JSON_FLAGS);
     }

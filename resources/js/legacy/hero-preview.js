@@ -366,10 +366,43 @@
     if (el.palpite) el.palpite.innerHTML = `<p class="mock-guest-hint">${text}</p>`;
   }
 
+  function cloneData(obj) {
+    if (typeof structuredClone === "function") return structuredClone(obj);
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function waitForBolaoData(maxMs = 4000) {
+    return new Promise((resolve) => {
+      const started = Date.now();
+      (function tick() {
+        if (typeof window.chaves !== "undefined" && typeof window.participantes !== "undefined") {
+          resolve(true);
+          return;
+        }
+        if (Date.now() - started >= maxMs) {
+          resolve(false);
+          return;
+        }
+        setTimeout(tick, 40);
+      })();
+    });
+  }
+
+  async function fetchResultados() {
+    try {
+      const res = await fetch(`/resultados.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return {};
+      return await res.json();
+    } catch {
+      return {};
+    }
+  }
+
   async function init() {
-    if (typeof window.chaves === "undefined" || typeof window.participantes === "undefined") {
+    const ready = await waitForBolaoData();
+    if (!ready) {
       renderErro(
-        "Dados do bolão não carregaram. Confira se o seed foi executado e se /js/bolao-data.js responde."
+        "Dados do bolão não carregaram na página. Confira o script /js/bolao-data.js e o build do front (npm run build)."
       );
       return;
     }
@@ -380,11 +413,8 @@
     }
 
     try {
-      const res = await fetch(`/resultados.json?t=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const resultados = await res.json();
-
-      const chaves = structuredClone(window.chaves);
+      const resultados = await fetchResultados();
+      const chaves = cloneData(window.chaves);
       const participantes = window.participantes.slice();
       aplicarResultados(chaves, resultados);
 
@@ -429,10 +459,15 @@
 
       renderFloat(participante, jogo);
       root.removeAttribute("aria-hidden");
-    } catch {
-      renderErro("Não foi possível carregar o bolão agora. Verifique /resultados.json no servidor.");
+    } catch (err) {
+      console.error("hero-preview:", err);
+      renderErro("Não foi possível montar o preview do bolão.");
     }
   }
 
-  init();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();

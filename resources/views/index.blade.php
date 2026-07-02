@@ -19,8 +19,7 @@
       bolaoUrl: @json(route('bolao')),
     };
   </script>
-  <script src="{{ route('bolao.data') }}"></script>
-  @vite(['resources/css/app-landing.css', 'resources/js/entry-landing.js'])
+  <x-vite-assets :assets="['resources/css/app-landing.css']" />
 @endsection
 
 @section('body')
@@ -491,4 +490,9 @@
 
   <!-- ===================== FOOTER ===================== -->
   @include('partials.footer')
+
+  @push('scripts')
+    <script src="{{ route('bolao.data') }}"></script>
+    <x-vite-assets assets="resources/js/entry-landing.js" />
+  @endpush
 @endsection
