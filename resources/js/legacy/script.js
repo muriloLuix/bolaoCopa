@@ -905,7 +905,7 @@ async function init() {
     initAtualizacaoAutomatica();
   } catch (err) {
     console.error(err);
-    renderErro("N\u00E3o foi poss\u00EDvel carregar resultados.json. Use um servidor local (npx serve .) ou acesse pelo deploy na Vercel.");
+    renderErro("N\u00E3o foi poss\u00EDvel carregar os resultados. Verifique se o servidor est\u00E1 no ar e tente novamente.");
   }
 }
 
