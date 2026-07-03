@@ -1086,3 +1086,34 @@ body {
     transform: none;
   }
 }
+
+.bolao-guest-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-4);
+  background: var(--green-800);
+  color: #fff;
+  font-size: 0.875rem;
+}
+
+.bolao-guest-bar__link {
+  color: var(--gold-300);
+  font-weight: 600;
+}
+
+.placar-label-rt {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--green-900);
+  background: var(--gold-400);
+  border-radius: var(--radius-sm);
+  vertical-align: middle;
+}

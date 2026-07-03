@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Auth\UsuarioProvider;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rules\Password;
@@ -21,6 +23,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Auth::provider('usuario-eloquent', function ($app) {
+            return new UsuarioProvider($app['hash']);
+        });
+
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
         }

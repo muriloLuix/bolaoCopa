@@ -1,0 +1,9 @@
+/*
+ | Bundle CSS do PAINEL autenticado (/dashboard).
+ | Reutiliza tokens, base e componentes da landing; estilos específicos em dashboard.css.
+ */
+@import './landing/tokens.css';
+@import './landing/base.css';
+@import './landing/components.css';
+@import './landing/forms.css';
+@import './landing/dashboard.css';

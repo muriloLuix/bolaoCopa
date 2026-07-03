@@ -12,7 +12,7 @@ class AuthLoginEvent extends Model
     protected $table = 'auth_login_events';
 
     protected $fillable = [
-        'user_id',
+        'usu_id',
         'email_attempted',
         'ip_address',
         'country_code',
@@ -33,8 +33,8 @@ class AuthLoginEvent extends Model
         ];
     }
 
-    public function user(): BelongsTo
+    public function usuario(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Usuario::class, 'usu_id', 'usu_id');
     }
 }

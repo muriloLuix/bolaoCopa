@@ -2,12 +2,13 @@
 
 namespace Database\Seeders;
 
+use App\Models\Bolao;
+use App\Models\Usuario;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- | Popula o Bolão da Copa 2026 (participantes, seleções, jogos e palpites).
- | Placares NÃO são definidos aqui — vêm exclusivamente da Footballdata.io (sync).
+ | Popula o Bolão da Copa 2026 (instância em boloes + participantes, jogos, etc.).
  */
 class BolaoCopa2026Seeder extends Seeder
 {
@@ -18,19 +19,47 @@ class BolaoCopa2026Seeder extends Seeder
         DB::table('selecoes')->delete();
         DB::table('participantes')->delete();
         DB::table('resultados_especiais')->delete();
+        DB::table('boloes')->delete();
 
         $now = now();
+        $criadorId = Usuario::query()->where('usu_email', 'demo@pitaquinho.test')->value('usu_id');
 
-        // --- Participantes (ordem preservada de data.js) ---------------------
+        $bolId = DB::table('boloes')->insertGetId([
+            'bol_slug' => 'copa',
+            'bol_nome' => 'Bolão Copa 2026',
+            'bol_descricao' => 'Bolão interno da empresa — Copa do Mundo 2026.',
+            'bol_criador_id' => $criadorId,
+            'bol_competicao' => 'wc2026',
+            'bol_premio' => 'R$ 120',
+            'bol_pts_exato' => 3,
+            'bol_pts_vencedor' => 1,
+            'bol_acesso' => Bolao::ACESSO_EMPRESA,
+            'bol_usuarios_permitidos' => $criadorId ? json_encode([(int) $criadorId]) : null,
+            'bol_config' => json_encode([
+                'placar_modo' => 'regulamentar',
+                'chaveamento_visual' => true,
+                'sync_manual' => false,
+                'relatorios' => false,
+                'notificacoes' => false,
+            ]),
+            'bol_convidados_sem_conta' => true,
+            'bol_created_at' => $now,
+            'bol_updated_at' => $now,
+        ], 'bol_id');
+
         $participantes = ['Luiz', 'Murilo', 'Cuca', 'Rodrigo', 'Matheus', 'Ademilson', 'Rennan', 'Gustavo'];
         $participanteId = [];
         foreach ($participantes as $i => $nome) {
             $participanteId[$nome] = DB::table('participantes')->insertGetId([
-                'par_nome' => $nome, 'par_ordem' => $i, 'par_created_at' => $now, 'par_updated_at' => $now,
+                'par_bol_id' => $bolId,
+                'par_nome' => $nome,
+                'par_ordem' => $i,
+                'par_convidado' => false,
+                'par_created_at' => $now,
+                'par_updated_at' => $now,
             ], 'par_id');
         }
 
-        // --- Seleções por chave (array `times` de data.js) -------------------
         $times = [
             'A' => [
                 ['África do Sul', 'za'], ['Canadá', 'ca'], ['Alemanha', 'de'], ['Paraguai', 'py'],
@@ -48,16 +77,17 @@ class BolaoCopa2026Seeder extends Seeder
         foreach ($times as $chave => $lista) {
             foreach ($lista as $ordem => [$nome, $bandeira]) {
                 DB::table('selecoes')->insert([
-                    'sel_chave' => $chave, 'sel_nome' => $nome, 'sel_bandeira' => $bandeira, 'sel_ordem' => $ordem,
-                    'sel_created_at' => $now, 'sel_updated_at' => $now,
+                    'sel_bol_id' => $bolId,
+                    'sel_chave' => $chave,
+                    'sel_nome' => $nome,
+                    'sel_bandeira' => $bandeira,
+                    'sel_ordem' => $ordem,
+                    'sel_created_at' => $now,
+                    'sel_updated_at' => $now,
                 ]);
             }
         }
 
-        // --- Jogos + palpites (mata-mata de data.js) -------------------------
-        // Cada jogo: [timeCasa, timeFora, data, horario, casa[], fora[]].
-        // casa/fora = arrays de 8 palpites (índice = ordem do participante);
-        // null = palpites vazios (jogos sem palpite ainda).
         $jogos = [
             'A' => [
                 'avos16' => [
@@ -117,6 +147,7 @@ class BolaoCopa2026Seeder extends Seeder
                     [$timeCasa, $timeFora, $data, $horario, $casa, $fora] = $j;
 
                     $jogoId = DB::table('jogos')->insertGetId([
+                        'jog_bol_id' => $bolId,
                         'jog_chave' => $chave,
                         'jog_fase' => $fase,
                         'jog_ordem' => $ordem,
@@ -147,17 +178,20 @@ class BolaoCopa2026Seeder extends Seeder
             }
         }
 
-        // --- Final e 3º lugar (placares via API) -----------------------------
         foreach (['final', 'terceiro-lugar'] as $tipo) {
             DB::table('resultados_especiais')->insert([
-                'res_tipo' => $tipo, 'res_casa' => null, 'res_fora' => null, 'res_vencedor' => null,
-                'res_created_at' => $now, 'res_updated_at' => $now,
+                'res_bol_id' => $bolId,
+                'res_tipo' => $tipo,
+                'res_casa' => null,
+                'res_fora' => null,
+                'res_vencedor' => null,
+                'res_created_at' => $now,
+                'res_updated_at' => $now,
             ]);
         }
 
-        // Primeira carga de placares a partir da Footballdata.io (se a chave existir).
         if (config('services.footballdata.key')) {
-            app(\App\Services\FootballdataService::class)->syncBolaoResults();
+            app(\App\Services\FootballdataService::class)->syncBolaoResults($bolId);
         }
     }
 }

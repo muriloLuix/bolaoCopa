@@ -35,7 +35,7 @@
               <a href="{{ route('dashboard') }}" class="user-menu__item">
                 <i class="fa-solid fa-gauge-high" aria-hidden="true"></i> Painel
               </a>
-              <a href="{{ route('bolao') }}" class="user-menu__item">
+              <a href="{{ route('bolao.show', 'copa') }}" class="user-menu__item">
                 <i class="fa-solid fa-earth-americas" aria-hidden="true"></i> Bolão Copa 2026
               </a>
               <form method="POST" action="{{ route('logout') }}" class="user-menu__logout">

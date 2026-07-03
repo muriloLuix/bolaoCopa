@@ -81,7 +81,7 @@ return new class extends Migration
         if (! Schema::hasTable('auth_login_events')) {
             Schema::create('auth_login_events', function (Blueprint $table) {
                 $table->id();
-                $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+                $table->foreignId('usu_id')->nullable()->constrained('usuarios', 'usu_id')->nullOnDelete();
                 $table->string('email_attempted')->nullable();
                 $table->string('ip_address', 45);
                 $table->string('country_code', 2)->nullable();
@@ -92,7 +92,7 @@ return new class extends Migration
                 $table->string('suspicious_reason')->nullable();
                 $table->timestamp('created_at')->nullable();
                 $table->index(['ip_address', 'created_at']);
-                $table->index(['user_id', 'created_at']);
+                $table->index(['usu_id', 'created_at']);
             });
         }
     }

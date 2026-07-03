@@ -17,7 +17,7 @@
             <li><a href="#como-funciona">Como funciona</a></li>
             <li><a href="#recursos">Recursos</a></li>
             <li><a href="{{ url('/criar-bolao') }}">Criar bolão</a></li>
-            <li><a href="{{ route('bolao') }}">Bolão Copa 2026</a></li>
+            <li><a href="{{ route('bolao.show', 'copa') }}">Bolão Copa 2026</a></li>
           </ul>
         </div>
         <div class="footer-col">

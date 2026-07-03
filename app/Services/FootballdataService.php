@@ -101,19 +101,24 @@ class FootballdataService
     /**
      * Busca partidas finalizadas e atualiza jog_resultado_* no banco.
      */
-    public function syncBolaoResults(): int
+    public function syncBolaoResults(?int $bolId = null): int
     {
         $this->eventsCache = [];
 
-        $partidas = $this->fetchFinishedMatches();
+        $partidas = $this->fetchFinishedMatches($bolId);
         if ($partidas === []) {
             return 0;
         }
 
-        $jogos = DB::table('jogos')
+        $jogosQuery = DB::table('jogos')
             ->whereNotNull('jog_time_casa')
-            ->whereNotNull('jog_time_fora')
-            ->get();
+            ->whereNotNull('jog_time_fora');
+
+        if ($bolId !== null) {
+            $jogosQuery->where('jog_bol_id', $bolId);
+        }
+
+        $jogos = $jogosQuery->get();
 
         $atualizados = 0;
 
@@ -123,46 +128,62 @@ class FootballdataService
                 continue;
             }
 
-            $placar = $this->extractScore($partida);
-            if (! $placar) {
+            $swapped = ! empty($partida['_bolao_swapped']);
+
+            $rt = $this->extractRegularTimeScore($partida);
+            $final = $this->extractFinalScore($partida);
+
+            if ($rt) {
+                $rt = $this->normalizePlacarParaJogo($rt, $jogo, $swapped, $jogo->jog_rt_vencedor ?? $jogo->jog_resultado_vencedor);
+                if ($rt['casa'] === $rt['fora'] && empty($rt['vencedor'])) {
+                    $override = $this->penWinnerOverride($jogo->jog_time_casa, $jogo->jog_time_fora);
+                    if ($override) {
+                        $rt['vencedor'] = $override;
+                    }
+                }
+            }
+            if ($final) {
+                $final = $this->normalizePlacarParaJogo($final, $jogo, $swapped, $jogo->jog_final_vencedor ?? $jogo->jog_resultado_vencedor);
+            }
+
+            if (! $rt && ! $final) {
                 continue;
             }
 
-            if (! empty($partida['_bolao_swapped'])) {
-                [$placar['casa'], $placar['fora']] = [$placar['fora'], $placar['casa']];
+            $payload = ['jog_updated_at' => now()];
+
+            if ($rt) {
+                $payload['jog_rt_casa'] = $rt['casa'];
+                $payload['jog_rt_fora'] = $rt['fora'];
+                $payload['jog_rt_vencedor'] = $rt['vencedor'] ?? null;
             }
 
-            if (! empty($placar['vencedor'])) {
-                $normV = $this->normalizeTeamName($placar['vencedor']);
-                if ($normV === $this->normalizeTeamName($jogo->jog_time_fora)) {
-                    $placar['vencedor'] = $jogo->jog_time_fora;
-                } elseif ($normV === $this->normalizeTeamName($jogo->jog_time_casa)) {
-                    $placar['vencedor'] = $jogo->jog_time_casa;
-                }
-            } elseif (
-                ($placar['casa'] ?? null) === ($placar['fora'] ?? null)
-                && $placar['casa'] !== null
-                && empty($placar['vencedor'])
-                && $jogo->jog_resultado_vencedor
-            ) {
-                // API sem vencedor no empate: mantém o já gravado no banco (sync anterior).
-                $placar['vencedor'] = $jogo->jog_resultado_vencedor;
+            if ($final) {
+                $payload['jog_final_casa'] = $final['casa'];
+                $payload['jog_final_fora'] = $final['fora'];
+                $payload['jog_final_vencedor'] = $final['vencedor'] ?? null;
+
+                // Legado: espelha placar final nas colunas antigas.
+                $payload['jog_resultado_casa'] = $final['casa'];
+                $payload['jog_resultado_fora'] = $final['fora'];
+                $payload['jog_resultado_vencedor'] = $final['vencedor'] ?? null;
             }
 
-            $mudou = $jogo->jog_resultado_casa !== $placar['casa']
-                || $jogo->jog_resultado_fora !== $placar['fora']
-                || $jogo->jog_resultado_vencedor !== ($placar['vencedor'] ?? null);
+            $mudou = ($rt && (
+                $jogo->jog_rt_casa !== $rt['casa']
+                || $jogo->jog_rt_fora !== $rt['fora']
+                || $jogo->jog_rt_vencedor !== ($rt['vencedor'] ?? null)
+            )) || ($final && (
+                $jogo->jog_final_casa !== $final['casa']
+                || $jogo->jog_final_fora !== $final['fora']
+                || $jogo->jog_final_vencedor !== ($final['vencedor'] ?? null)
+            ));
 
             if (! $mudou) {
                 continue;
             }
 
-            DB::table('jogos')->where('jog_id', $jogo->jog_id)->update([
-                'jog_resultado_casa' => $placar['casa'],
-                'jog_resultado_fora' => $placar['fora'],
-                'jog_resultado_vencedor' => $placar['vencedor'] ?? null,
-                'jog_updated_at' => now(),
-            ]);
+            DB::table('jogos')->where('jog_id', $jogo->jog_id)->update($payload);
 
             $atualizados++;
         }
@@ -173,20 +194,27 @@ class FootballdataService
     /**
      * Estratégia econômica: 1 chamada a fixtures/results + 1 por data de jogo pendente (máx. 5).
      */
-    private function fetchFinishedMatches(): array
+    private function fetchFinishedMatches(?int $bolId = null): array
     {
         $matches = [];
 
         $results = $this->get('fixtures/results');
         $matches = array_merge($matches, $this->extractMatchList($results));
 
-        $datas = DB::table('jogos')
+        $datasQuery = DB::table('jogos')
             ->whereNotNull('jog_time_casa')
             ->whereNotNull('jog_time_fora')
             ->where(function ($q) {
-                $q->whereNull('jog_resultado_casa')->orWhereNull('jog_resultado_fora');
+                $q->whereNull('jog_resultado_casa')->orWhereNull('jog_resultado_fora')
+                    ->orWhereNull('jog_rt_casa');
             })
-            ->whereDate('jog_data', '<=', now()->toDateString())
+            ->whereDate('jog_data', '<=', now()->toDateString());
+
+        if ($bolId !== null) {
+            $datasQuery->where('jog_bol_id', $bolId);
+        }
+
+        $datas = $datasQuery
             ->distinct()
             ->orderByDesc('jog_data')
             ->limit(5)
@@ -372,37 +400,60 @@ class FootballdataService
         return false;
     }
 
-    private function extractScore(array $match): ?array
+    /**
+     * @param  array{casa: int, fora: int, vencedor?: string}  $placar
+     * @return array{casa: int, fora: int, vencedor?: string}
+     */
+    private function normalizePlacarParaJogo(array $placar, object $jogo, bool $swapped, ?string $vencedorAnterior): array
     {
-        $fromPeriods = $this->regularTimeScoreFromPeriods($match);
-        if ($fromPeriods !== null) {
-            if ($fromPeriods['casa'] === $fromPeriods['fora']) {
-                $vencedor = $this->penaltyWinnerForDraw($match, $fromPeriods);
-                if ($vencedor) {
-                    $fromPeriods['vencedor'] = $this->mapTeamToBolao($vencedor);
-                }
-            }
-
-            return $fromPeriods;
+        if ($swapped) {
+            [$placar['casa'], $placar['fora']] = [$placar['fora'], $placar['casa']];
         }
 
+        if (! empty($placar['vencedor'])) {
+            $normV = $this->normalizeTeamName($placar['vencedor']);
+            if ($normV === $this->normalizeTeamName($jogo->jog_time_fora)) {
+                $placar['vencedor'] = $jogo->jog_time_fora;
+            } elseif ($normV === $this->normalizeTeamName($jogo->jog_time_casa)) {
+                $placar['vencedor'] = $jogo->jog_time_casa;
+            }
+        } elseif (
+            ($placar['casa'] ?? null) === ($placar['fora'] ?? null)
+            && $placar['casa'] !== null
+            && empty($placar['vencedor'])
+            && $vencedorAnterior
+        ) {
+            $placar['vencedor'] = $vencedorAnterior;
+        }
+
+        return $placar;
+    }
+
+    /** Placar dos 90 minutos (sem fallback para placar final). */
+    private function extractRegularTimeScore(array $match): ?array
+    {
         $matchId = $match['match_id'] ?? $match['id'] ?? null;
 
         if ($matchId) {
             $rt = $this->regularTimeScoreFromEvents((int) $matchId, $match);
             if ($rt !== null) {
-                if ($rt['casa'] === $rt['fora']) {
-                    $vencedor = $this->penaltyWinnerForDraw($match, $rt);
-                    if ($vencedor) {
-                        $rt['vencedor'] = $this->mapTeamToBolao($vencedor);
-                    }
-                }
-
-                return $rt;
+                return $this->attachVencedorMataMata($match, $rt);
             }
         }
 
-        // Fallback: placar final (sem prorrogação detectável nos eventos).
+        $enriched = $this->enrichMatchWithDetail($match);
+
+        $fromPeriods = $this->regularTimeScoreFromPeriods($enriched);
+        if ($fromPeriods !== null) {
+            return $this->attachVencedorMataMata($enriched, $fromPeriods);
+        }
+
+        return null;
+    }
+
+    /** Placar final da partida (inclui prorrogação, quando a API informar). */
+    private function extractFinalScore(array $match): ?array
+    {
         $home = $this->scoreSide($match, 'home');
         $away = $this->scoreSide($match, 'away');
 
@@ -413,13 +464,72 @@ class FootballdataService
         $placar = ['casa' => (int) $home, 'fora' => (int) $away];
 
         if ($home === $away) {
-            $winner = $this->penaltyWinnerForDraw($match, $placar);
-            if ($winner) {
-                $placar['vencedor'] = $this->mapTeamToBolao($winner);
-            }
+            $placar = $this->attachVencedorMataMata($match, $placar);
         }
 
         return $placar;
+    }
+
+    /**
+     * @param  array{casa: int, fora: int}  $placar
+     * @return array{casa: int, fora: int, vencedor?: string}
+     */
+    private function attachVencedorMataMata(array $match, array $placar): array
+    {
+        if ($placar['casa'] !== $placar['fora']) {
+            return $placar;
+        }
+
+        $finalHome = $this->scoreSide($match, 'home');
+        $finalAway = $this->scoreSide($match, 'away');
+
+        if ($finalHome !== null && $finalAway !== null
+            && ((int) $finalHome !== (int) $placar['casa'] || (int) $finalAway !== (int) $placar['fora'])) {
+            if ((int) $finalHome > (int) $finalAway) {
+                $placar['vencedor'] = $this->mapTeamToBolao($this->teamName($match, 'home'));
+            } elseif ((int) $finalAway > (int) $finalHome) {
+                $placar['vencedor'] = $this->mapTeamToBolao($this->teamName($match, 'away'));
+            }
+
+            if (! empty($placar['vencedor'])) {
+                return $placar;
+            }
+        }
+
+        $winner = $this->penaltyWinnerForDraw($match, $placar);
+        if (! $winner) {
+            $winner = $this->penaltyWinner($match);
+        }
+        if ($winner) {
+            $placar['vencedor'] = $this->mapTeamToBolao($winner);
+        }
+
+        if (empty($placar['vencedor'])) {
+            $placar['vencedor'] = $this->penWinnerOverride(
+                $this->mapTeamToBolao($this->teamName($match, 'home')),
+                $this->mapTeamToBolao($this->teamName($match, 'away'))
+            );
+        }
+
+        return $placar;
+    }
+
+    private function penWinnerOverride(string $casaBolao, string $foraBolao): ?string
+    {
+        $map = config('bolao.pen_vencedores', []);
+        if (! is_array($map)) {
+            return null;
+        }
+
+        return $map["{$casaBolao}|{$foraBolao}"]
+            ?? $map["{$foraBolao}|{$casaBolao}"]
+            ?? null;
+    }
+
+    /** @deprecated Use extractRegularTimeScore() ou extractFinalScore() */
+    private function extractScore(array $match): ?array
+    {
+        return $this->extractRegularTimeScore($match) ?? $this->extractFinalScore($match);
     }
 
     /**
@@ -431,6 +541,13 @@ class FootballdataService
         $score = $match['score'] ?? null;
         if (! is_array($score)) {
             return null;
+        }
+
+        if (isset($score['halftime']['home'], $score['halftime']['away'], $score['second_half']['home'], $score['second_half']['away'])) {
+            $casa = (int) $score['halftime']['home'] + (int) $score['second_half']['home'];
+            $fora = (int) $score['halftime']['away'] + (int) $score['second_half']['away'];
+
+            return ['casa' => $casa, 'fora' => $fora];
         }
 
         if (! isset(
@@ -446,6 +563,34 @@ class FootballdataService
         $fora = (int) $score['halftime_away'] + (int) $score['second_half_away'];
 
         return ['casa' => $casa, 'fora' => $fora];
+    }
+
+    private function enrichMatchWithDetail(array $match): array
+    {
+        $score = $match['score'] ?? [];
+        if (is_array($score) && (
+            isset($score['halftime']['home'])
+            || isset($score['halftime_home'])
+        )) {
+            return $match;
+        }
+
+        $matchId = $match['match_id'] ?? $match['id'] ?? null;
+        if (! $matchId) {
+            return $match;
+        }
+
+        $detailRes = $this->get("matches/{$matchId}");
+        if (! ($detailRes['success'] ?? false)) {
+            return $match;
+        }
+
+        $detail = $detailRes['data'] ?? [];
+        if (! is_array($detail)) {
+            return $match;
+        }
+
+        return array_replace_recursive($match, $detail);
     }
 
     /**
@@ -477,7 +622,10 @@ class FootballdataService
             $temMinuto = $minuto !== null && $minuto !== '' && is_numeric($minuto);
 
             $playerId = $evento['player']['player_id'] ?? $evento['player']['player_name'] ?? '';
-            $chave = ($temMinuto ? "{$minuto}" : 'u')."|{$lado}|{$playerId}";
+            // API duplica o mesmo gol; no tempo com minuto, basta minuto+lado.
+            $chave = $temMinuto
+                ? ((int) $minuto).'|'.$lado
+                : 'u|'.$lado.'|'.$playerId;
             if (isset($vistos[$chave])) {
                 continue;
             }
@@ -494,36 +642,38 @@ class FootballdataService
         $fora = $timed['away'];
 
         if ($untimed['home'] + $untimed['away'] > 0) {
-            $finalHome = $this->scoreSide($match, 'home');
-            $finalAway = $this->scoreSide($match, 'away');
+            $maxMin = $this->maxTimedGoalMinute($events);
+            // Empate com gols nos acréscimos do 2º tempo: gol sem minuto na API = prorrogação.
+            $untimedEhProrrogacao = $casa === $fora && $maxMin >= 80;
 
-            if ($finalHome !== null && $finalAway !== null) {
-                $fullHome = $casa + $untimed['home'];
-                $fullAway = $fora + $untimed['away'];
-
-                if ($fullHome === (int) $finalHome && $fullAway === (int) $finalAway
-                    && ($casa !== (int) $finalHome || $fora !== (int) $finalAway)) {
-                    $empateNoTempo = $casa === $fora;
-                    $soUmLadoSemMinuto = ($untimed['home'] > 0) xor ($untimed['away'] > 0);
-                    $vencedorFinal = (int) $finalHome > (int) $finalAway ? 'home'
-                        : ((int) $finalAway > (int) $finalHome ? 'away' : null);
-
-                    $golSemMinutoDecidiu = $soUmLadoSemMinuto && $vencedorFinal !== null
-                        && (($untimed['home'] > 0 && $vencedorFinal === 'home')
-                            || ($untimed['away'] > 0 && $vencedorFinal === 'away'));
-
-                    // Só bloqueia se o placar final NÃO bate com timed+untimed (gol provável de prorrogação).
-                    $bateComFinal = $fullHome === (int) $finalHome && $fullAway === (int) $finalAway;
-
-                    if (! ($empateNoTempo && $golSemMinutoDecidiu && ! $bateComFinal)) {
-                        $casa = $fullHome;
-                        $fora = $fullAway;
-                    }
-                }
+            if (! $untimedEhProrrogacao) {
+                $casa += $untimed['home'];
+                $fora += $untimed['away'];
             }
         }
 
         return ['casa' => $casa, 'fora' => $fora];
+    }
+
+    /** @param  list<array<string, mixed>>  $events */
+    private function maxTimedGoalMinute(array $events): int
+    {
+        $max = 0;
+        foreach ($events as $evento) {
+            if (($evento['event_type'] ?? '') !== 'goal') {
+                continue;
+            }
+            $minuto = $evento['minute'] ?? null;
+            if ($minuto === null || $minuto === '' || ! is_numeric($minuto)) {
+                continue;
+            }
+            if (! $this->isRegularTimeGoal($evento)) {
+                continue;
+            }
+            $max = max($max, (int) $minuto);
+        }
+
+        return $max;
     }
 
     private function fetchMatchEvents(int $matchId): ?array

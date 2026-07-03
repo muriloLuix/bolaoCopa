@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Participante extends Model
 {
@@ -16,13 +17,32 @@ class Participante extends Model
     protected $primaryKey = 'par_id';
 
     protected $fillable = [
-        'par_user_id',
+        'par_bol_id',
+        'par_usu_id',
         'par_nome',
         'par_ordem',
+        'par_convidado',
     ];
 
-    public function user(): BelongsTo
+    protected function casts(): array
     {
-        return $this->belongsTo(User::class, 'par_user_id');
+        return [
+            'par_convidado' => 'boolean',
+        ];
+    }
+
+    public function bolao(): BelongsTo
+    {
+        return $this->belongsTo(Bolao::class, 'par_bol_id', 'bol_id');
+    }
+
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(Usuario::class, 'par_usu_id', 'usu_id');
+    }
+
+    public function palpites(): HasMany
+    {
+        return $this->hasMany(Palpite::class, 'pal_participante_id', 'par_id');
     }
 }

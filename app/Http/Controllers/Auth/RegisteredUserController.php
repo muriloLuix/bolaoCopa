@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -20,10 +20,10 @@ class RegisteredUserController extends Controller
     {
         $request->assertSecurityChecks();
 
-        $user = User::create([
-            'name' => $request->string('name')->trim()->toString(),
-            'email' => $request->string('email')->trim()->lower()->toString(),
-            'password' => $request->string('password')->toString(),
+        $user = Usuario::create([
+            'usu_nome' => $request->string('name')->trim()->toString(),
+            'usu_email' => $request->string('email')->trim()->lower()->toString(),
+            'usu_senha' => $request->string('password')->toString(),
         ]);
 
         event(new Registered($user));

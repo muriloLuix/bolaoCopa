@@ -17,6 +17,9 @@ export default defineConfig({
                 // Telas de autenticação (login/registro/senha/perfil):
                 'resources/css/app-auth.css',
                 'resources/js/entry-auth.js',
+                // Painel autenticado (/dashboard):
+                'resources/css/app-dashboard.css',
+                'resources/js/entry-dashboard.js',
             ],
             refresh: true,
             fonts: [

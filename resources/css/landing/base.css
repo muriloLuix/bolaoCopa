@@ -30,7 +30,9 @@ body {
   max-width: 100%;
 }
 
-#main {
+/* Não aplicar em .auth-form-pane: o id #main tem maior especificidade que
+   .auth-form-pane e anularia o max-width: 420px do login/registro. */
+#main:not(.auth-form-pane) {
   max-width: 100%;
   overflow-x: clip;
 }

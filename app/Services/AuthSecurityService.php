@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuthLoginEvent;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -25,7 +25,7 @@ class AuthSecurityService
     public function recordFailedAttempt(Request $request, ?string $reason = null): void
     {
         AuthLoginEvent::create([
-            'user_id' => null,
+            'usu_id' => null,
             'email_attempted' => Str::lower((string) $request->input('email')),
             'ip_address' => (string) $request->ip(),
             'country_code' => $this->resolveCountryCode($request),
@@ -37,13 +37,13 @@ class AuthSecurityService
         ]);
     }
 
-    public function recordSuccessfulLogin(User $user, Request $request): void
+    public function recordSuccessfulLogin(Usuario $user, Request $request): void
     {
         $country = $this->resolveCountryCode($request);
         $suspiciousReason = $this->detectImpossibleTravel($user, $country);
 
         $event = AuthLoginEvent::create([
-            'user_id' => $user->id,
+            'usu_id' => $user->usu_id,
             'email_attempted' => $user->email,
             'ip_address' => (string) $request->ip(),
             'country_code' => $country,
@@ -57,7 +57,7 @@ class AuthSecurityService
 
         if ($suspiciousReason) {
             Log::warning('Login suspeito: viagem impossível detectada', [
-                'user_id' => $user->id,
+                'usu_id' => $user->usu_id,
                 'email' => $user->email,
                 'country' => $country,
                 'ip' => $request->ip(),
@@ -157,14 +157,14 @@ class AuthSecurityService
         ]);
     }
 
-    private function detectImpossibleTravel(User $user, ?string $countryCode): ?string
+    private function detectImpossibleTravel(Usuario $user, ?string $countryCode): ?string
     {
         if (! $countryCode) {
             return null;
         }
 
         $lastSuccess = AuthLoginEvent::query()
-            ->where('user_id', $user->id)
+            ->where('usu_id', $user->usu_id)
             ->where('success', true)
             ->whereNotNull('country_code')
             ->orderByDesc('created_at')

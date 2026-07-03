@@ -41,7 +41,8 @@ function placarPreenchido(placar) {
 }
 
 async function carregarResultados() {
-  const res = await fetch(`resultados.json?t=${Date.now()}`, { cache: "no-store" });
+  const url = (window.BOLAO && window.BOLAO.resultadosUrl) ? window.BOLAO.resultadosUrl : "resultados.json";
+  const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
@@ -144,12 +145,20 @@ function jogoAberto(key, temResultado) {
   return !temResultado;
 }
 
+function usaPlacarRegulamentar() {
+  return window.BOLAO && window.BOLAO.placarModo === "regulamentar";
+}
+
 function renderPlacar(jogo) {
   if (placarPreenchido(jogo.placarReal)) {
+    const modoRt = usaPlacarRegulamentar()
+      ? '<span class="placar-label-rt" title="Tempo regulamentar (90 min)">90 min</span>'
+      : "";
     return `
       <div class="placar-display placar-display--ok">
         <span class="placar-label">Placar:</span>
         <strong>${jogo.placarReal.casa} \u00D7 ${jogo.placarReal.fora}</strong>
+        ${modoRt}
       </div>`;
   }
   return `<div class="placar-display placar-display--pendente">${faIcon("clock", "placar-icone")} A definir</div>`;

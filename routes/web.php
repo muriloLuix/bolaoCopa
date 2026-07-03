@@ -1,58 +1,65 @@
 <?php
 
 use App\Http\Controllers\BolaoController;
+use App\Http\Controllers\BolaoManageController;
+use App\Http\Controllers\BolaoPlayController;
 use App\Http\Controllers\BolaoSyncController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FootballdataController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-/*
- | Rotas do Bolão (migração sem redesign). O site tem hoje duas páginas Blade:
- |  - a landing "Pitaquinho" (index)
- |  - o app do "Bolão Copa 2026" (bolao-copa)
- |
- | URLs canônicas são LIMPAS (sem .html) e servidas por Blade. Os caminhos ".html"
- | legados apenas redirecionam (301) para as novas rotas, evitando quebrar links/bookmarks
- | antigos — nada é mais servido em ".html".
- |
- | TODO: páginas ainda não migradas (/criar-bolao, /pool) não têm rota de propósito
- | — só serão criadas quando existirem de fato (nada de página fake).
- | Auth (login/registro/logout/recuperação de senha) via Laravel Breeze — ver routes/auth.php.
- | Integração de dados esportivos: Footballdata.io (proxy /api/footballdata, chave no servidor).
- */
-
-// Landing (Pitaquinho).
 Route::view('/', 'index')->name('home');
 
-// App do Bolão Copa 2026. Rota pública — NÃO proteger com auth (decisão do usuário).
-Route::view('/bolao-copa', 'bolao-copa')->name('bolao');
+// Bolão por slug: /bolao-copa, /bolao-actuary, etc.
+Route::get('/bolao-{slug}', [BolaoPlayController::class, 'show'])
+    ->where('slug', '[a-z0-9-]+')
+    ->name('bolao.show');
 
-// Dados do bolão servidos do banco (substitui o data.js estático).
-Route::get('/js/bolao-data.js', [BolaoController::class, 'data'])->name('bolao.data');
+Route::post('/bolao-{slug}/entrar', [BolaoPlayController::class, 'entrar'])
+    ->where('slug', '[a-z0-9-]+')
+    ->name('bolao.entrar');
 
-// Placares do bolão (formato legado). Dados vêm do banco, sincronizado com Footballdata.io.
-Route::get('/resultados.json', [BolaoController::class, 'resultados'])->name('bolao.resultados');
+Route::get('/bolao-{slug}/palpites', [BolaoPlayController::class, 'palpitesConvidado'])
+    ->where('slug', '[a-z0-9-]+')
+    ->name('bolao.palpites-convidado');
 
-// Sync manual de placares (protegido por token no .env). Ex.: /atualizar-api?token=SEU_SEGREDO
+Route::post('/bolao-{slug}/palpites', [BolaoPlayController::class, 'confirmarPalpitesConvidado'])
+    ->where('slug', '[a-z0-9-]+')
+    ->name('bolao.palpites-convidado.store');
+
+Route::get('/bolao-{slug}/data.js', [BolaoController::class, 'data'])
+    ->where('slug', '[a-z0-9-]+')
+    ->name('bolao.data');
+
+Route::get('/bolao-{slug}/resultados.json', [BolaoController::class, 'resultados'])
+    ->where('slug', '[a-z0-9-]+')
+    ->name('bolao.resultados');
+
+Route::get('/js/bolao-data.js', fn () => redirect()->route('bolao.data', 'copa', 301))->name('bolao.data.legacy');
+Route::get('/resultados.json', fn () => redirect()->route('bolao.resultados', 'copa', 301))->name('bolao.resultados.legacy');
+
 Route::get('/atualizar-api', BolaoSyncController::class)->name('bolao.sync.manual');
 
-// Proxy da Footballdata.io (chave Bearer fica no servidor).
 Route::get('/api/footballdata/{path?}', FootballdataController::class)
     ->where('path', '.*')
     ->name('api.footballdata');
 
-// Redirecionamentos das URLs .html legadas para as rotas limpas (compatibilidade).
 Route::redirect('/index.html', '/', 301);
 Route::redirect('/bolao-copa.html', '/bolao-copa', 301);
 
-// Painel pós-login (usuário autenticado).
 Route::get('/dashboard', DashboardController::class)
     ->middleware(['auth'])
     ->name('dashboard');
 
-// TODO (fase futura): ligar palpites/ranking ao user_id autenticado.
 Route::middleware('auth')->group(function () {
+    Route::get('/dashboard/boloes/{slug}/editar', [BolaoManageController::class, 'edit'])
+        ->where('slug', '[a-z0-9-]+')
+        ->name('bolao.manage.edit');
+    Route::patch('/dashboard/boloes/{slug}', [BolaoManageController::class, 'update'])
+        ->where('slug', '[a-z0-9-]+')
+        ->name('bolao.manage.update');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

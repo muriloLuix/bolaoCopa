@@ -16,7 +16,7 @@
     window.HERO_PREVIEW = {
       userName: @json(auth()->check() ? auth()->user()->name : null),
       loginUrl: @json(route('login')),
-      bolaoUrl: @json(route('bolao')),
+      bolaoUrl: @json(route('bolao.show', 'copa')),
     };
   </script>
   <x-vite-assets :assets="['resources/css/app-landing.css']" />
@@ -49,7 +49,7 @@
               <strong>Bolão Copa 2026</strong>
               <span>O bolão que já está rolando — palpites, ranking e chaveamento ao vivo.</span>
             </div>
-            <a href="{{ route('bolao') }}" class="btn btn--gold btn--sm">Acessar <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="{{ route('bolao.show', 'copa') }}" class="btn btn--gold btn--sm">Acessar <i class="fa-solid fa-arrow-right"></i></a>
           </div>
 
           <div class="hero__trust">
@@ -335,7 +335,7 @@
                 <span class="avatar avatar--sm avatar--stack" style="background:#00995a">M</span>
                 <span class="avatar avatar--sm avatar--stack" style="background:#00b86b">+6</span>
               </div>
-              <a href="{{ route('bolao') }}" class="btn btn--primary btn--sm">Acessar</a>
+              <a href="{{ route('bolao.show', 'copa') }}" class="btn btn--primary btn--sm">Acessar</a>
             </div>
           </article>
 
@@ -481,7 +481,7 @@
           <p>Crie bolões, convide amigos e acompanhe tudo em tempo real.</p>
           <div class="hero__cta">
             <a href="{{ url('/criar-bolao') }}" class="btn btn--gold btn--lg"><i class="fa-solid fa-trophy"></i> Criar bolão grátis</a>
-            <a href="{{ route('bolao') }}" class="btn btn--secondary btn--on-dark btn--lg">Ver o Bolão Copa 2026</a>
+            <a href="{{ route('bolao.show', 'copa') }}" class="btn btn--secondary btn--on-dark btn--lg">Ver o Bolão Copa 2026</a>
           </div>
         </div>
       </div>
@@ -492,7 +492,7 @@
   @include('partials.footer')
 
   @push('scripts')
-    <script src="{{ route('bolao.data') }}"></script>
+    <script src="{{ route('bolao.data', 'copa') }}"></script>
     <x-vite-assets assets="resources/js/entry-landing.js" />
   @endpush
 @endsection
