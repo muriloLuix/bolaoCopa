@@ -428,20 +428,19 @@ class FootballdataService
     /** Placar dos 90 minutos (sem fallback para placar final). */
     private function extractRegularTimeScore(array $match): ?array
     {
-        $matchId = $match['match_id'] ?? $match['id'] ?? null;
-
-        if ($matchId) {
-            $rt = $this->regularTimeScoreFromEvents((int) $matchId, $match);
-            if ($rt !== null) {
-                return $this->attachVencedorMataMata($match, $rt);
-            }
-        }
-
         $enriched = $this->enrichMatchWithDetail($match);
 
         $fromPeriods = $this->regularTimeScoreFromPeriods($enriched);
         if ($fromPeriods !== null) {
             return $this->attachVencedorMataMata($enriched, $fromPeriods);
+        }
+
+        $matchId = $match['match_id'] ?? $match['id'] ?? null;
+        if ($matchId) {
+            $rt = $this->regularTimeScoreFromEvents((int) $matchId, $match);
+            if ($rt !== null) {
+                return $this->attachVencedorMataMata($match, $rt);
+            }
         }
 
         return null;

@@ -22,7 +22,7 @@ class BolaoCopa2026Seeder extends Seeder
         DB::table('boloes')->delete();
 
         $now = now();
-        $criadorId = Usuario::query()->where('usu_email', 'demo@pitaquinho.test')->value('usu_id');
+        $criadorId = Usuario::query()->where('usu_email', 'muriloluiz654@gmail.com')->value('usu_id');
 
         $bolId = DB::table('boloes')->insertGetId([
             'bol_slug' => 'copa',
