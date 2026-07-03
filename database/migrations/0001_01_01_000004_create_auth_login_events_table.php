@@ -11,6 +11,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('auth_login_events')) {
+            return;
+        }
+
         Schema::create('auth_login_events', function (Blueprint $table) {
             $table->id();
             $table->foreignId('usu_id')->nullable()->constrained('usuarios', 'usu_id')->nullOnDelete();
