@@ -135,15 +135,11 @@ class FootballdataService
 
             if ($rt) {
                 $rt = $this->normalizePlacarParaJogo($rt, $jogo, $swapped, $jogo->jog_rt_vencedor ?? $jogo->jog_resultado_vencedor);
-                if ($rt['casa'] === $rt['fora'] && empty($rt['vencedor'])) {
-                    $override = $this->penWinnerOverride($jogo->jog_time_casa, $jogo->jog_time_fora);
-                    if ($override) {
-                        $rt['vencedor'] = $override;
-                    }
-                }
+                $rt = $this->aplicarVencedorManual($rt, $jogo);
             }
             if ($final) {
                 $final = $this->normalizePlacarParaJogo($final, $jogo, $swapped, $jogo->jog_final_vencedor ?? $jogo->jog_resultado_vencedor);
+                $final = $this->aplicarVencedorManual($final, $jogo);
             }
 
             if (! $rt && ! $final) {
@@ -504,26 +500,28 @@ class FootballdataService
             $placar['vencedor'] = $this->mapTeamToBolao($winner);
         }
 
-        if (empty($placar['vencedor'])) {
-            $placar['vencedor'] = $this->penWinnerOverride(
-                $this->mapTeamToBolao($this->teamName($match, 'home')),
-                $this->mapTeamToBolao($this->teamName($match, 'away'))
-            );
-        }
-
         return $placar;
     }
 
-    private function penWinnerOverride(string $casaBolao, string $foraBolao): ?string
+    /**
+     * Fallback quando a API não informa o vencedor de uma disputa de pênaltis:
+     * usa o vencedor cadastrado manualmente pelo admin para este jogo específico
+     * (jog_pen_vencedor), em vez de um mapa fixo por nome de time.
+     *
+     * @param  array{casa: int, fora: int, vencedor?: string}  $placar
+     * @return array{casa: int, fora: int, vencedor?: string}
+     */
+    private function aplicarVencedorManual(array $placar, object $jogo): array
     {
-        $map = config('bolao.pen_vencedores', []);
-        if (! is_array($map)) {
-            return null;
+        if (($placar['casa'] ?? null) !== ($placar['fora'] ?? null) || ! empty($placar['vencedor'])) {
+            return $placar;
         }
 
-        return $map["{$casaBolao}|{$foraBolao}"]
-            ?? $map["{$foraBolao}|{$casaBolao}"]
-            ?? null;
+        if (! empty($jogo->jog_pen_vencedor)) {
+            $placar['vencedor'] = $jogo->jog_pen_vencedor;
+        }
+
+        return $placar;
     }
 
     /** @deprecated Use extractRegularTimeScore() ou extractFinalScore() */

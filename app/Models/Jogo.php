@@ -33,6 +33,7 @@ class Jogo extends Model
         'jog_final_casa',
         'jog_final_fora',
         'jog_final_vencedor',
+        'jog_pen_vencedor',
     ];
 
     public function bolao(): BelongsTo

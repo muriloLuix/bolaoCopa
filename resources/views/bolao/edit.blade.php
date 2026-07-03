@@ -18,6 +18,9 @@
   @if (session('status') === 'bolao-updated')
     <div class="dash-alert dash-alert--ok" role="status">Alterações salvas com sucesso.</div>
   @endif
+  @if (session('status') === 'pen-vencedor-updated')
+    <div class="dash-alert dash-alert--ok" role="status">Vencedor dos pênaltis atualizado.</div>
+  @endif
 
   <div class="dash-manage-grid">
     <section class="card dash-manage-form">
@@ -116,6 +119,34 @@
         </div>
       </form>
     </section>
+
+    @if ($jogosPendentesPenaltis->isNotEmpty())
+      <section class="card dash-manage-form">
+        <h2 class="dash-manage-section-title"><i class="fa-solid fa-futbol"></i> Empates decididos nos pênaltis</h2>
+        <p class="dash-manage-note">
+          A API ainda não informou quem venceu a disputa de pênaltis destes jogos. Escolha o vencedor manualmente
+          — assim que a API trouxer o resultado, ele passa a valer automaticamente de novo.
+        </p>
+
+        <ul class="dash-func-list">
+          @foreach ($jogosPendentesPenaltis as $jogo)
+            <li>
+              <form method="POST" action="{{ route('bolao.manage.jogos.pen-vencedor', [$bolao->bol_slug, $jogo->jog_id]) }}" class="dash-manage-row">
+                @csrf
+                @method('PATCH')
+                <span>{{ $jogo->jog_time_casa }} {{ $jogo->jog_rt_casa ?? $jogo->jog_final_casa }}×{{ $jogo->jog_rt_fora ?? $jogo->jog_final_fora }} {{ $jogo->jog_time_fora }}</span>
+                <select name="jog_pen_vencedor" class="input" required>
+                  <option value="" disabled selected>Quem venceu nos pênaltis?</option>
+                  <option value="{{ $jogo->jog_time_casa }}" @selected($jogo->jog_pen_vencedor === $jogo->jog_time_casa)>{{ $jogo->jog_time_casa }}</option>
+                  <option value="{{ $jogo->jog_time_fora }}" @selected($jogo->jog_pen_vencedor === $jogo->jog_time_fora)>{{ $jogo->jog_time_fora }}</option>
+                </select>
+                <button type="submit" class="btn btn--primary btn--sm">Salvar</button>
+              </form>
+            </li>
+          @endforeach
+        </ul>
+      </section>
+    @endif
 
     <aside class="dash-manage-aside">
       <section class="card dash-manage-link-box">

@@ -59,6 +59,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('/dashboard/boloes/{slug}', [BolaoManageController::class, 'update'])
         ->where('slug', '[a-z0-9-]+')
         ->name('bolao.manage.update');
+    Route::patch('/dashboard/boloes/{slug}/jogos/{jogo}/pen-vencedor', [BolaoManageController::class, 'definirVencedorPenaltis'])
+        ->where('slug', '[a-z0-9-]+')
+        ->where('jogo', '[0-9]+')
+        ->name('bolao.manage.jogos.pen-vencedor');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
