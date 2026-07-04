@@ -53,7 +53,9 @@ class FootballdataService
         'australia' => 'Austrália',
         'egypt' => 'Egito',
         'argentina' => 'Argentina',
+        'cabo verde' => 'Cabo Verde',
         'cape verde' => 'Cabo Verde',
+        'cape verde islands' => 'Cabo Verde',
         'colombia' => 'Colômbia',
         'ghana' => 'Gana',
     ];
@@ -431,16 +433,33 @@ class FootballdataService
         $enriched = $this->enrichMatchWithDetail($match);
 
         $fromPeriods = $this->regularTimeScoreFromPeriods($enriched);
-        if ($fromPeriods !== null) {
-            return $this->attachVencedorMataMata($enriched, $fromPeriods);
+        $periodsConfiavel = $fromPeriods !== null
+            && ! $this->periodsScoreMayIncludeExtraTime($enriched, $fromPeriods);
+
+        $matchId = $enriched['match_id'] ?? $enriched['id'] ?? $match['match_id'] ?? $match['id'] ?? null;
+        if ($matchId) {
+            $rt = $this->regularTimeScoreFromEvents((int) $matchId, $enriched);
+            if ($rt !== null) {
+                if ($periodsConfiavel && (
+                    $rt['casa'] !== $fromPeriods['casa'] || $rt['fora'] !== $fromPeriods['fora']
+                )) {
+                    // Só corrige eventos inflados (ex.: own goal duplicado). Se eventos < períodos,
+                    // períodos provavelmente inclui prorrogação — mantém eventos.
+                    $rtGols = $rt['casa'] + $rt['fora'];
+                    $periodGols = $fromPeriods['casa'] + $fromPeriods['fora'];
+                    if ($rtGols > $periodGols
+                        || $rt['casa'] > $fromPeriods['casa']
+                        || $rt['fora'] > $fromPeriods['fora']) {
+                        $rt = $fromPeriods;
+                    }
+                }
+
+                return $this->attachVencedorMataMata($enriched, $rt);
+            }
         }
 
-        $matchId = $match['match_id'] ?? $match['id'] ?? null;
-        if ($matchId) {
-            $rt = $this->regularTimeScoreFromEvents((int) $matchId, $match);
-            if ($rt !== null) {
-                return $this->attachVencedorMataMata($match, $rt);
-            }
+        if ($periodsConfiavel) {
+            return $this->attachVencedorMataMata($enriched, $fromPeriods);
         }
 
         return null;
@@ -531,7 +550,7 @@ class FootballdataService
 
     /**
      * Placar do tempo regulamentar (90 min) via intervalo + 2º tempo da API.
-     * Mais confiável que contar eventos quando a API omite o minuto de um gol.
+     * Fallback quando eventos não estão disponíveis — pode incluir prorrogação em partidas com ET.
      */
     private function regularTimeScoreFromPeriods(array $match): ?array
     {
@@ -619,9 +638,12 @@ class FootballdataService
             $temMinuto = $minuto !== null && $minuto !== '' && is_numeric($minuto);
 
             $playerId = $evento['player']['player_id'] ?? $evento['player']['player_name'] ?? '';
-            // API duplica o mesmo gol; no tempo com minuto, basta minuto+lado.
+            $ownGoal = $this->isOwnGoalEvent($evento);
+            // API duplica o mesmo gol; own goals vêm com team_side casa e fora no mesmo minuto.
             $chave = $temMinuto
-                ? ((int) $minuto).'|'.$lado
+                ? ($ownGoal
+                    ? ((int) $minuto).'|og|'.$playerId
+                    : ((int) $minuto).'|'.$lado)
                 : 'u|'.$lado.'|'.$playerId;
             if (isset($vistos[$chave])) {
                 continue;
@@ -650,6 +672,77 @@ class FootballdataService
         }
 
         return ['casa' => $casa, 'fora' => $fora];
+    }
+
+    private function isOwnGoalEvent(array $evento): bool
+    {
+        $detail = Str::lower((string) (
+            $evento['detail']
+            ?? $evento['raw']['type']
+            ?? $evento['raw']['event_type']
+            ?? ''
+        ));
+
+        return str_contains($detail, 'own goal') || str_contains($detail, 'own_goal');
+    }
+
+    /**
+     * A API às vezes soma gols da prorrogação em score.second_half.
+     * Nesse caso, intervalo+2º tempo == placar final, mas não é o RT de 90 min.
+     */
+    private function periodsScoreMayIncludeExtraTime(array $match, array $periodRt): bool
+    {
+        $finalHome = $this->scoreSide($match, 'home');
+        $finalAway = $this->scoreSide($match, 'away');
+
+        if ($finalHome === null || $finalAway === null) {
+            return false;
+        }
+
+        if ((int) $finalHome !== (int) $periodRt['casa'] || (int) $finalAway !== (int) $periodRt['fora']) {
+            return false;
+        }
+
+        $status = $this->matchStatus($match);
+        if (in_array($status, ['aet', 'pen', 'after extra time', 'after_penalties'], true)
+            || str_contains($status, 'extra')
+            || str_contains($status, 'penalt')) {
+            return true;
+        }
+
+        $matchId = $match['match_id'] ?? $match['id'] ?? null;
+
+        return $matchId && $this->hasExtraTimeGoalsInEvents((int) $matchId);
+    }
+
+    private function hasExtraTimeGoalsInEvents(int $matchId): bool
+    {
+        $events = $this->fetchMatchEvents($matchId);
+        if ($events === null) {
+            return false;
+        }
+
+        $maxTimed = 0;
+        $hasUntimedGoal = false;
+
+        foreach ($events as $evento) {
+            if (($evento['event_type'] ?? '') !== 'goal') {
+                continue;
+            }
+
+            $minuto = $evento['minute'] ?? null;
+            if ($minuto !== null && $minuto !== '' && is_numeric($minuto)) {
+                if ((int) $minuto > 90) {
+                    return true;
+                }
+                $maxTimed = max($maxTimed, (int) $minuto);
+            } else {
+                $hasUntimedGoal = true;
+            }
+        }
+
+        // Gol sem minuto após lances perto dos 90' costuma ser prorrogação (API omite o minuto).
+        return $hasUntimedGoal && $maxTimed >= 80;
     }
 
     /** @param  list<array<string, mixed>>  $events */
@@ -935,19 +1028,26 @@ class FootballdataService
 
     private function mapTeamToBolao(string $apiName): string
     {
-        $ascii = Str::ascii(Str::lower(trim($apiName)));
-
-        return self::TEAM_ALIASES[$ascii] ?? $apiName;
+        return self::TEAM_ALIASES[$this->teamAsciiKey($apiName)] ?? $apiName;
     }
 
     private function normalizeTeamName(string $name): string
     {
-        $ascii = Str::ascii(Str::lower(trim($name)));
-        $ascii = preg_replace('/\s+national team$/', '', $ascii) ?? $ascii;
+        $ascii = $this->teamAsciiKey($name);
 
         if (isset(self::TEAM_ALIASES[$ascii])) {
             return Str::ascii(Str::lower(self::TEAM_ALIASES[$ascii]));
         }
+
+        return $ascii;
+    }
+
+    /** Chave normalizada para aliases (API pode usar sufixos como "Islands" ou "National Team"). */
+    private function teamAsciiKey(string $name): string
+    {
+        $ascii = Str::ascii(Str::lower(trim($name)));
+        $ascii = preg_replace('/\s+national team$/', '', $ascii) ?? $ascii;
+        $ascii = preg_replace('/\s+islands$/', '', $ascii) ?? $ascii;
 
         return $ascii;
     }

@@ -1,16 +1,15 @@
 ---
-description: Roda a validação final (Fase 12) via subagente validador contra o checklist de sucesso, sem corrigir sozinho.
-allowed-tools: Read, Grep, Glob, Bash
+description: Validação final pós-implementação via subagente validador — build, testes, rotas e integridade.
+allowed-tools: Read, Grep, Glob, Agent, Bash
 ---
 
-Execute a **FASE 12 — Validação Final**. Delegue ao subagente `validador`.
+Execute a **validação final** do projeto Bolão Copa.
 
-Ele deve confirmar, item a item, o checklist de sucesso: `php artisan serve` e
-`npm run dev`/`build` funcionando; layout idêntico; nenhuma funcionalidade quebrada;
-API consumida igual; CSS/JS legados preservados; funções em `window` OK; nenhum
-seletor (classe/ID/`data-*`) renomeado; Tailwind com Preflight seguro; backup presente.
+## Fluxo
 
-Entregue o checklist marcado e a **lista de discrepâncias** (arquivo/linha) com recomendações.
-**Não corrija automaticamente** — reporte para eu decidir.
+1. Invoque o subagente `validador`.
+2. O validador roda o checklist (testes, build, rotas, segurança da API key, integridade do front legado).
+3. Apresente o relatório ao usuário.
+4. Se **REPROVADO**, sugira usar `/orquestrar` com a correção — **não corrija diretamente**.
 
-Áreas para dar atenção especial: $ARGUMENTS
+Escopo ou arquivos alterados recentemente (se souber): $ARGUMENTS
